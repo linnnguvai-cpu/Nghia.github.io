@@ -6,32 +6,44 @@
 <title>🌍 Open World 3D</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{overflow:hidden;touch-action:none;background:#000;font-family:sans-serif;user-select:none;-webkit-user-select:none}
+body{overflow:hidden;touch-action:none;background:#000;font-family:sans-serif;user-select:none}
 canvas{display:block;touch-action:none}
-#joy{position:fixed;bottom:25px;left:20px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,0.12);border:2px solid rgba(255,255,255,0.35);z-index:20;touch-action:none}
-#knob{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,0.5);top:38px;left:38px;pointer-events:none}
-.ui-btn{position:fixed;padding:12px 16px;background:rgba(0,0,0,0.65);color:#fff;border:2px solid rgba(255,255,255,0.5);border-radius:24px;font-size:14px;font-weight:bold;z-index:20;touch-action:none;text-align:center}
-#btnView{top:15px;right:15px}
-#btnTime{top:65px;right:15px}
-#hint{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:16px;text-shadow:0 2px 6px #000;z-index:30;pointer-events:none;opacity:0;transition:opacity 1s}
+#joy{position:fixed;bottom:25px;left:20px;width:130px;height:130px;border-radius:50%;
+background:rgba(255,255,255,0.12);border:2px solid rgba(255,255,255,0.35);z-index:20}
+#knob{position:absolute;width:54px;height:54px;border-radius:50%;
+background:rgba(255,255,255,0.5);top:38px;left:38px;pointer-events:none}
+.btn{position:fixed;padding:11px 15px;background:rgba(0,0,0,0.7);color:#fff;
+border:2px solid rgba(255,255,255,0.5);border-radius:22px;font-size:13px;
+font-weight:bold;z-index:20;text-align:center}
+#btnGfx{top:15px;right:15px}
+#btnView{top:65px;right:15px}
+#btnTime{top:115px;right:15px}
+#state{position:fixed;top:15px;left:15px;color:#fff;font-size:13px;
+background:rgba(0,0,0,0.5);padding:8px 14px;border-radius:16px;z-index:20}
 </style>
 </head>
 <body>
 <div id="joy"><div id="knob"></div></div>
-<div class="ui-btn" id="btnView">📷 Góc nhìn 1</div>
-<div class="ui-btn" id="btnTime">🌅 Sáng</div>
-<div id="hint">📱 Xoay ngang điện thoại để chơi tốt hơn</div>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
-<script type="module">
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-const loader = new GLTFLoader();
+<div class="btn" id="btnGfx">🎨 Đồ hoạ: Cao</div>
+<div class="btn" id="btnView">📷 Góc nhìn 3</div>
+<div class="btn" id="btnTime">☀️ Trưa</div>
+<div id="state">🚶 Đang đi bộ</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+// === 3 MỨC ĐỒ HOẠ ===
+const GFX=[
+{name:'🎨 Đồ hoạ: Thấp',trees:60,grass:0,shadow:false,shadowSize:0,waterSeg:32,aa:false,pixel:1},
+{name:'🎨 Đồ hoạ: Trung bình',trees:120,grass:800,shadow:true,shadowSize:1024,waterSeg:64,aa:true,pixel:1.5},
+{name:'🎨 Đồ hoạ: Cao',trees:200,grass:2000,shadow:true,shadowSize:2048,waterSeg:128,aa:true,pixel:2}
+];
+let gfxIdx=2;
 
 // === SCENE ===
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,600);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,50,180);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,300);
+let renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
@@ -40,269 +52,278 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.1;
 document.body.appendChild(renderer.domElement);
 
-// === 4 BUỔI ===
-const TIMES=[
-{name:'🌅 Sáng',sky1:[0.12,0.28,0.6],sky2:[0.5,0.6,0.85],hor:[0.95,0.6,0.35],sunPos:[80,22,-50],sunCol:[1,0.7,0.35],sunInt:1.8,amb:0.4,fogCol:0xd4a574,fogD:0.007},
-{name:'☀️ Trưa',sky1:[0.08,0.35,0.85],sky2:[0.35,0.58,0.92],hor:[0.7,0.8,0.92],sunPos:[20,95,10],sunCol:[1,0.97,0.88],sunInt:2.4,amb:0.55,fogCol:0x9dc4e0,fogD:0.004},
-{name:'🌇 Chiều',sky1:[0.12,0.1,0.35],sky2:[0.55,0.3,0.25],hor:[0.95,0.4,0.15],sunPos:[-85,12,45],sunCol:[1,0.45,0.15],sunInt:1.9,amb:0.3,fogCol:0xc47a4a,fogD:0.008},
-{name:'🌙 Tối',sky1:[0.01,0.01,0.06],sky2:[0.04,0.04,0.12],hor:[0.06,0.06,0.12],sunPos:[-30,60,70],sunCol:[0.6,0.7,1],sunInt:0.35,amb:0.12,fogCol:0x0a0a18,fogD:0.011}
-];
-let timeIdx=0;
+// === ÁNH SÁNG ===
+const sun=new THREE.DirectionalLight(0xfff5e0,1.5);
+sun.position.set(30,50,20);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-70;sun.shadow.camera.right=70;
+sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;
+sun.shadow.camera.near=1;sun.shadow.camera.far=200;
+scene.add(sun);
+scene.add(new THREE.AmbientLight(0x6688aa,0.5));
+scene.add(new THREE.HemisphereLight(0x88ccff,0x445522,0.5));
 
-// === BẦU TRỜI SHADER ĐẸP ===
-const skyGeo=new THREE.SphereGeometry(450,32,24);
-const skyMat=new THREE.ShaderMaterial({
-side:THREE.BackSide,depthWrite:false,
-uniforms:{
-uSky1:{value:new THREE.Vector3(...TIMES[0].sky1)},
-uSky2:{value:new THREE.Vector3(...TIMES[0].sky2)},
-uHor:{value:new THREE.Vector3(...TIMES[0].hor)},
-uSunPos:{value:new THREE.Vector3(...TIMES[0].sunPos)},
-uSunCol:{value:new THREE.Vector3(...TIMES[0].sunCol)},
-uTime:{value:0},uNight:{value:0}
-},
-vertexShader:`varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-fragmentShader:`
-uniform vec3 uSky1,uSky2,uHor,uSunPos,uSunCol;
-uniform float uTime,uNight;
-varying vec3 vDir;
-float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-void main(){
-vec3 d=normalize(vDir);float h=d.y;
-vec3 col=mix(uHor,uSky2,smoothstep(-0.03,0.15,h));
-col=mix(col,uSky1,smoothstep(0.15,0.6,h));
-vec3 sd=normalize(uSunPos);float s=dot(d,sd);
-col+=uSunCol*pow(max(s,0.),600.)*3.5;
-col+=uSunCol*pow(max(s,0.),64.)*0.6;
-col+=uSunCol*pow(max(s,0.),8.)*0.15;
-float cl=smoothstep(0.03,0.2,h)*smoothstep(0.7,0.35,h);
-vec2 uv=d.xz/(h+0.15)*2.0;
-float n=noise(uv*1.8+uTime*0.04)*0.6+noise(uv*3.5-uTime*0.02)*0.3+noise(uv*7.+uTime*0.01)*0.1;
-float cloud=smoothstep(0.42,0.68,n);
-vec3 cCol=mix(vec3(1.),uHor,0.35)*mix(0.85,1.1,noise(uv*5.+uTime*0.03));
-col=mix(col,cCol,cl*cloud*0.6*(1.-uNight*0.75));
-if(uNight>0.1){vec2 sp=d.xz/(h+0.02)*120.;float st=step(0.996,hash(floor(sp)));float tw=sin(uTime*3.+hash(floor(sp))*6.28)*0.4+0.6;col+=vec3(st*tw*uNight*0.9);}
-gl_FragColor=vec4(col,1.);}`
+// === BẦU TRỜI GRADIENT ===
+const skyGeo=new THREE.SphereGeometry(250,24,16);
+const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,
+vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`varying vec3 vP;void main(){float h=normalize(vP).y;
+vec3 top=vec3(0.15,0.4,0.85);vec3 mid=vec3(0.5,0.7,0.95);vec3 hor=vec3(0.85,0.8,0.7);
+vec3 c=mix(hor,mid,smoothstep(0.,0.15,h));c=mix(c,top,smoothstep(0.15,0.6,h));
+gl_FragColor=vec4(c,1.);}`
 });
 scene.add(new THREE.Mesh(skyGeo,skyMat));
 
-// === ÁNH SÁNG ===
-const sun=new THREE.DirectionalLight(0xffffff,2.0);
-sun.position.set(...TIMES[0].sunPos);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.near=1;sun.shadow.camera.far=250;
-sun.shadow.camera.left=-90;sun.shadow.camera.right=90;
-sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;
-scene.add(sun);
-const ambLight=new THREE.AmbientLight(0x6688aa,TIMES[0].amb);
-scene.add(ambLight);
-scene.add(new THREE.HemisphereLight(0x88bbff,0x445520,0.35));
-scene.fog=new THREE.FogExp2(TIMES[0].fogCol,TIMES[0].fogD);
+// === ÁP DỤNG MỨC ĐỒ HOẠ ===
+function applyGfx(idx){
+const g=GFX[idx];
+renderer.setPixelRatio(Math.min(devicePixelRatio,g.pixel));
+renderer.shadowMap.enabled=g.shadow;
+sun.castShadow=g.shadow;
+if(g.shadow)sun.shadow.mapSize.set(g.shadowSize,g.shadowSize);
+document.getElementById('btnGfx').textContent=g.name;
+buildTrees(g.trees);
+buildGrass(g.grass);
+rebuildWater(g.waterSeg);
+}
+  </script>
   // === ĐỊA HÌNH ===
-const T_SIZE=220,T_SEG=80;
-function getH(x,z){return Math.sin(x*0.035)*2.5+Math.cos(z*0.04)*2+Math.sin((x+z)*0.018)*3.5;}
-const tGeo=new THREE.PlaneGeometry(T_SIZE,T_SIZE,T_SEG,T_SEG);
-tGeo.rotateX(-Math.PI/2);
-const tp=tGeo.attributes.position;
-for(let i=0;i<tp.count;i++){tp.setY(i,getH(tp.getX(i),tp.getZ(i)));}
+const MAP=120,WATER_Y=0.3;
+function getH(x,z){
+let h=Math.sin(x*0.06)*Math.cos(z*0.05)*2.5+Math.sin(x*0.03+z*0.04)*1.8+1.2;
+const d1=Math.hypot(x-15,z-10);h-=Math.exp(-d1*d1/150)*5;
+const d2=Math.hypot(x+30,z+25);h-=Math.exp(-d2*d2/100)*4;
+return h;
+}
+const tGeo=new THREE.PlaneGeometry(MAP,MAP,80,80);tGeo.rotateX(-Math.PI/2);
+const tp=tGeo.attributes.position;const cols=[];
+const cG=new THREE.Color(0x4a9e4a),cS=new THREE.Color(0xd4c47a),cR=new THREE.Color(0x8a8a8a);
+for(let i=0;i<tp.count;i++){
+const x=tp.getX(i),z=tp.getZ(i),h=getH(x,z);tp.setY(i,h);
+let c=cG.clone();if(h<WATER_Y+0.4)c=cS.clone();else if(h>4)c=cR.clone();
+cols.push(c.r,c.g,c.b);}
+tGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
 tGeo.computeVertexNormals();
-const terrain=new THREE.Mesh(tGeo,new THREE.MeshLambertMaterial({color:0x4a9040}));
+const terrain=new THREE.Mesh(tGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9}));
 terrain.receiveShadow=true;scene.add(terrain);
 
-// === CÂY MAI VÀNG (model từ 3dlabtools.com) ===
-const TREE_URL='https://3dlabtools.com/resources/traditional-vietnamese-yellow-apricot-blossom-tree-3d-environment-asset-09d121f2?download=1';
-const TREES=40;
-let treeTemplate=null;
+// === NƯỚC ===
+let waterMesh,waterGeo;
+function rebuildWater(seg){
+if(waterMesh)scene.remove(waterMesh);
+waterGeo=new THREE.PlaneGeometry(MAP,MAP,seg,seg);waterGeo.rotateX(-Math.PI/2);
+waterMesh=new THREE.Mesh(waterGeo,new THREE.MeshPhysicalMaterial({
+color:0x1177bb,transparent:true,opacity:0.6,roughness:0.05,metalness:0.1,
+transmission:0.4,thickness:1.5}));
+waterMesh.position.y=WATER_Y;waterMesh.receiveShadow=true;scene.add(waterMesh);}
+rebuildWater(128);
+const wBase=[];
 
-loader.load(TREE_URL,(gltf)=>{
-  treeTemplate=gltf.scene;
-  treeTemplate.traverse(c=>{if(c.isMesh){c.castShadow=true;c.receiveShadow=true;}});
-  // Chỉnh tỉ lệ model (nếu quá to/nhỏ thì đổi số này)
-  treeTemplate.scale.setScalar(2.0);
-
-  for(let i=0;i<TREES;i++){
-    const clone=treeTemplate.clone();
-    const x=(Math.random()-0.5)*T_SIZE*0.9;
-    const z=(Math.random()-0.5)*T_SIZE*0.9;
-    const s=0.6+Math.random()*0.8;
-    clone.position.set(x,getH(x,z),z);
-    clone.scale.setScalar(s*2.0);
-    clone.rotation.y=Math.random()*Math.PI*2;
-    scene.add(clone);
-  }
-  console.log('✅ Đã load xong cây mai vàng!');
-},undefined,(err)=>{
-  console.warn('❌ Lỗi CORS, chuyển sang cây dự phòng');
-  _fallbackTrees();
-});
-
-// Cây dự phòng nếu không load được model
-function _fallbackTrees(){
-  const trG=new THREE.CylinderGeometry(0.12,0.22,2.2,6);
-  const lfG=new THREE.ConeGeometry(1.3,3.2,7);
-  const trunks=new THREE.InstancedMesh(trG,new THREE.MeshLambertMaterial({color:0x5c3a1e}),TREES);
-  const leaves=new THREE.InstancedMesh(lfG,new THREE.MeshLambertMaterial({color:0xcc9900}),TREES);
-  trunks.castShadow=leaves.castShadow=true;
-  const dm=new THREE.Object3D();
-  for(let i=0;i<TREES;i++){
-    const x=(Math.random()-0.5)*T_SIZE*0.9,z=(Math.random()-0.5)*T_SIZE*0.9,s=0.7+Math.random()*0.9;
-    dm.position.set(x,getH(x,z)+1.1*s,z);dm.scale.setScalar(s);dm.rotation.set(0,Math.random()*6,0);dm.updateMatrix();
-    trunks.setMatrixAt(i,dm.matrix);
-    dm.position.set(x,getH(x,z)+3.2*s,z);dm.updateMatrix();leaves.setMatrixAt(i,dm.matrix);
-  }
-  scene.add(trunks,leaves);
-}
-
-// === ĐÁ ===
-const ROCKS=100;
-const rocks=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.55,1),new THREE.MeshLambertMaterial({color:0x6a6a72}),ROCKS);
-rocks.castShadow=true;
-for(let i=0;i<ROCKS;i++){
-const x=(Math.random()-0.5)*T_SIZE*0.9,z=(Math.random()-0.5)*T_SIZE*0.9;
-dm.position.set(x,getH(x,z)+0.15,z);dm.scale.setScalar(0.3+Math.random()*1.2);
-dm.rotation.set(Math.random()*6,Math.random()*6,Math.random()*3);dm.updateMatrix();
-rocks.setMatrixAt(i,dm.matrix);}
-scene.add(rocks);
+// === 3 LOẠI CÂY ĐẸP ===
+let treeGroup=new THREE.Group();scene.add(treeGroup);
+function buildTrees(count){
+scene.remove(treeGroup);treeGroup=new THREE.Group();
+const dm=new THREE.Object3D();
+for(let i=0;i<count;i++){
+const x=(Math.random()-0.5)*MAP*0.88,z=(Math.random()-0.5)*MAP*0.88;
+const h=getH(x,z);if(h<WATER_Y+0.3)continue;
+const type=Math.floor(Math.random()*3),s=0.7+Math.random()*0.8;
+const tree=new THREE.Group();
+if(type===0){// Cây thông 3 tầng
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.1*s,0.18*s,1.8*s,6),
+new THREE.MeshStandardMaterial({color:0x5c3a1e,roughness:0.9}));
+trunk.position.y=0.9*s;trunk.castShadow=true;tree.add(trunk);
+for(let j=0;j<3;j++){
+const r=(1.2-j*0.3)*s,yy=(1.8+j*1.0)*s;
+const leaf=new THREE.Mesh(new THREE.ConeGeometry(r,1.4*s,8),
+new THREE.MeshStandardMaterial({color:0x1a6b28,roughness:0.8}));
+leaf.position.y=yy;leaf.castShadow=true;tree.add(leaf);}
+}else if(type===1){// Cây tròn (oak)
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.12*s,0.2*s,2.2*s,6),
+new THREE.MeshStandardMaterial({color:0x6b4226,roughness:0.9}));
+trunk.position.y=1.1*s;trunk.castShadow=true;tree.add(trunk);
+const crown=new THREE.Mesh(new THREE.SphereGeometry(1.3*s,10,8),
+new THREE.MeshStandardMaterial({color:0x2d8a2d,roughness:0.7}));
+crown.position.y=3*s;crown.castShadow=true;tree.add(crown);
+const c2=new THREE.Mesh(new THREE.SphereGeometry(0.8*s,8,6),
+new THREE.MeshStandardMaterial({color:0x35a035,roughness:0.7}));
+c2.position.set(0.5*s,2.6*s,0.3*s);c2.castShadow=true;tree.add(c2);
+}else{// Cây hoa (màu hồng/vàng)
+const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.08*s,0.14*s,1.6*s,6),
+new THREE.MeshStandardMaterial({color:0x7a5230,roughness:0.9}));
+trunk.position.y=0.8*s;trunk.castShadow=true;tree.add(trunk);
+const fc=Math.random()>0.5?0xff88aa:0xffcc44;
+const fl=new THREE.Mesh(new THREE.SphereGeometry(0.9*s,8,6),
+new THREE.MeshStandardMaterial({color:fc,roughness:0.5}));
+fl.position.y=2.2*s;fl.castShadow=true;tree.add(fl);
+const f2=new THREE.Mesh(new THREE.SphereGeometry(0.5*s,6,5),
+new THREE.MeshStandardMaterial({color:0xffaacc,roughness:0.5}));
+f2.position.set(0.4*s,1.9*s,-0.2*s);tree.add(f2);}
+tree.position.set(x,h,z);tree.rotation.y=Math.random()*6.28;
+treeGroup.add(tree);}
+scene.add(treeGroup);}
 
 // === CỎ ===
-const GRASS=2000;
-const grass=new THREE.InstancedMesh(new THREE.ConeGeometry(0.05,0.55,4),new THREE.MeshLambertMaterial({color:0x3daa35}),GRASS);
-for(let i=0;i<GRASS;i++){
-const x=(Math.random()-0.5)*T_SIZE*0.85,z=(Math.random()-0.5)*T_SIZE*0.85;
-dm.position.set(x,getH(x,z)+0.27,z);dm.scale.setScalar(0.5+Math.random()*0.9);
-dm.rotation.set(0,Math.random()*6,0);dm.updateMatrix();grass.setMatrixAt(i,dm.matrix);}
-scene.add(grass);
+let grassMesh;
+function buildGrass(count){
+if(grassMesh)scene.remove(grassMesh);
+if(count===0)return;
+const gG=new THREE.ConeGeometry(0.04,0.5,4);
+const gM=new THREE.MeshLambertMaterial({color:0x3daa35});
+grassMesh=new THREE.InstancedMesh(gG,gM,count);
+const dm=new THREE.Object3D();
+for(let i=0;i<count;i++){
+const x=(Math.random()-0.5)*MAP*0.85,z=(Math.random()-0.5)*MAP*0.85;
+const h=getH(x,z);if(h<WATER_Y+0.2){continue;}
+dm.position.set(x,h+0.25,z);dm.scale.setScalar(0.5+Math.random()*0.9);
+dm.rotation.set(0,Math.random()*6,0);dm.updateMatrix();
+grassMesh.setMatrixAt(i,dm.matrix);}
+scene.add(grassMesh);}
 
-// === HỒ NƯỚC ===
-const wG=new THREE.CircleGeometry(14,32);wG.rotateX(-Math.PI/2);
-const water=new THREE.Mesh(wG,new THREE.MeshLambertMaterial({color:0x2288cc,transparent:true,opacity:0.6}));
-water.position.set(30,0.4,30);scene.add(water);
-
-// === NHÂN VẬT ĐẸP (vẽ bằng code, có animation đi bộ) ===
+// === NHÂN VẬT ===
 const char=new THREE.Group();
-// Thân
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(0.28,0.5,4,10),new THREE.MeshLambertMaterial({color:0x2266aa}));
-body.position.y=1.0;body.castShadow=true;char.add(body);
-// Đầu
-const head=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,12),new THREE.MeshLambertMaterial({color:0xffcc99}));
-head.position.y=1.65;head.castShadow=true;char.add(head);
-// Tóc
-const hair=new THREE.Mesh(new THREE.SphereGeometry(0.24,12,8,0,Math.PI*2,0,Math.PI*0.55),new THREE.MeshLambertMaterial({color:0x3a2510}));
-hair.position.y=1.72;char.add(hair);
-// Mắt
-const eG=new THREE.SphereGeometry(0.035,6,6),eM=new THREE.MeshBasicMaterial({color:0x111111});
-const eL=new THREE.Mesh(eG,eM);eL.position.set(-0.08,1.67,-0.19);
-const eR=new THREE.Mesh(eG,eM);eR.position.set(0.08,1.67,-0.19);char.add(eL,eR);
-// Tay (pivot ở vai)
-const aG=new THREE.CapsuleGeometry(0.07,0.3,4,6),aM=new THREE.MeshLambertMaterial({color:0x2266aa});
-const armLP=new THREE.Group();armLP.position.set(-0.36,1.32,0);
-const armL=new THREE.Mesh(aG,aM);armL.position.y=-0.22;armL.castShadow=true;armLP.add(armL);char.add(armLP);
-const armRP=new THREE.Group();armRP.position.set(0.36,1.32,0);
-const armR=new THREE.Mesh(aG,aM);armR.position.y=-0.22;armR.castShadow=true;armRP.add(armR);char.add(armRP);
-// Chân (pivot ở hông)
-const lG=new THREE.CapsuleGeometry(0.085,0.3,4,6),lM=new THREE.MeshLambertMaterial({color:0x443322});
-const legLP=new THREE.Group();legLP.position.set(-0.13,0.72,0);
-const legL=new THREE.Mesh(lG,lM);legL.position.y=-0.22;legL.castShadow=true;legLP.add(legL);char.add(legLP);
-const legRP=new THREE.Group();legRP.position.set(0.13,0.72,0);
-const legR=new THREE.Mesh(lG,lM);legR.position.y=-0.22;legR.castShadow=true;legRP.add(legR);char.add(legRP);
-// Ba lô
-const bp=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.32,0.14),new THREE.MeshLambertMaterial({color:0x8B4513}));
-bp.position.set(0,1.1,0.27);bp.castShadow=true;char.add(bp);
-char.visible=false;scene.add(char);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:0.05});
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.25,0.5,6,12),M(0x2255aa));
+torso.position.y=1.05;torso.castShadow=true;char.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,12),M(0xffcc99));
+head.position.y=1.62;head.castShadow=true;char.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,8,0,6.28,0,1.7),M(0x2a1505));
+hair.position.y=1.68;char.add(hair);
+const eM=new THREE.MeshBasicMaterial({color:0x111111});
+const eL=new THREE.Mesh(new THREE.SphereGeometry(0.03,6,6),eM);
+eL.position.set(-0.07,1.64,-0.17);char.add(eL);
+const eR=eL.clone();eR.position.x=0.07;char.add(eR);
+const aG=new THREE.CapsuleGeometry(0.06,0.3,4,6);
+const armLP=new THREE.Group();armLP.position.set(-0.33,1.3,0);
+const armL=new THREE.Mesh(aG,M(0x2255aa));armL.position.y=-0.2;armL.castShadow=true;armLP.add(armL);char.add(armLP);
+const armRP=new THREE.Group();armRP.position.set(0.33,1.3,0);
+const armR=new THREE.Mesh(aG,M(0x2255aa));armR.position.y=-0.2;armR.castShadow=true;armRP.add(armR);char.add(armRP);
+const lG=new THREE.CapsuleGeometry(0.08,0.3,4,6);
+const legLP=new THREE.Group();legLP.position.set(-0.12,0.72,0);
+const legL=new THREE.Mesh(lG,M(0x333344));legL.position.y=-0.22;legL.castShadow=true;legLP.add(legL);char.add(legLP);
+const legRP=new THREE.Group();legRP.position.set(0.12,0.72,0);
+const legR=new THREE.Mesh(lG,M(0x333344));legR.position.y=-0.22;legR.castShadow=true;legRP.add(legR);char.add(legRP);
+scene.add(char);
+</script>
   // === JOYSTICK ===
 const joyEl=document.getElementById('joy'),knobEl=document.getElementById('knob');
 let joyId=null,jx=0,jz=0;
-function updJoy(t){
-const r=joyEl.getBoundingClientRect();
+function updJoy(t){const r=joyEl.getBoundingClientRect();
 let dx=t.clientX-(r.left+65),dy=t.clientY-(r.top+65);
 const d=Math.min(Math.sqrt(dx*dx+dy*dy),45),a=Math.atan2(dy,dx);
 jx=Math.cos(a)*d/45;jz=Math.sin(a)*d/45;
 knobEl.style.left=(38+Math.cos(a)*d*0.7)+'px';
 knobEl.style.top=(38+Math.sin(a)*d*0.7)+'px';}
-joyEl.addEventListener('touchstart',e=>{e.preventDefault();joyId=e.changedTouches[0].identifier;updJoy(e.changedTouches[0]);},{passive:false});
-joyEl.addEventListener('touchmove',e=>{e.preventDefault();for(let t of e.changedTouches)if(t.identifier===joyId)updJoy(t);},{passive:false});
-joyEl.addEventListener('touchend',e=>{for(let t of e.changedTouches)if(t.identifier===joyId){joyId=null;jx=0;jz=0;knobEl.style.left='38px';knobEl.style.top='38px';}});
+joyEl.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();
+joyId=e.changedTouches[0].identifier;updJoy(e.changedTouches[0]);},{passive:false});
+joyEl.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();
+for(let t of e.changedTouches)if(t.identifier===joyId)updJoy(t);},{passive:false});
+joyEl.addEventListener('touchend',e=>{e.stopPropagation();
+for(let t of e.changedTouches)if(t.identifier===joyId){joyId=null;jx=0;jz=0;
+knobEl.style.left='38px';knobEl.style.top='38px';}});
 
-// === CAMERA ===
-let camId=null,camYaw=0,camPitch=-0.1,lastCX=0,lastCY=0;
-renderer.domElement.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];camId=t.identifier;lastCX=t.clientX;lastCY=t.clientY;},{passive:false});
-renderer.domElement.addEventListener('touchmove',e=>{e.preventDefault();for(let t of e.changedTouches)if(t.identifier===camId){camYaw-=(t.clientX-lastCX)*0.005;camPitch-=(t.clientY-lastCY)*0.004;camPitch=Math.max(-1.2,Math.min(0.6,camPitch));lastCX=t.clientX;lastCY=t.clientY;}},{passive:false});
-renderer.domElement.addEventListener('touchend',e=>{for(let t of e.changedTouches)if(t.identifier===camId)camId=null;});
+// === CAMERA TOUCH ===
+let camId=null,camYaw=0,camPitch=0.35,lastCX=0,lastCY=0;
+renderer.domElement.addEventListener('touchstart',e=>{e.preventDefault();
+const t=e.changedTouches[0];camId=t.identifier;lastCX=t.clientX;lastCY=t.clientY;},{passive:false});
+renderer.domElement.addEventListener('touchmove',e=>{e.preventDefault();
+for(let t of e.changedTouches)if(t.identifier===camId){
+camYaw-=(t.clientX-lastCX)*0.005;
+camPitch=Math.max(-0.2,Math.min(1.2,camPitch+(t.clientY-lastCY)*0.004));
+lastCX=t.clientX;lastCY=t.clientY;}},{passive:false});
+renderer.domElement.addEventListener('touchend',e=>{
+for(let t of e.changedTouches)if(t.identifier===camId)camId=null;});
+
+// === NÚT ĐỒ HOẠ ===
+document.getElementById('btnGfx').addEventListener('touchstart',e=>{
+e.preventDefault();e.stopPropagation();gfxIdx=(gfxIdx+1)%3;applyGfx(gfxIdx);},{passive:false});
+document.getElementById('btnGfx').addEventListener('click',()=>{gfxIdx=(gfxIdx+1)%3;applyGfx(gfxIdx);});
 
 // === NÚT GÓC NHÌN ===
-let third=false;
+let third=true;
 const btnV=document.getElementById('btnView');
-btnV.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();third=!third;btnV.textContent=third?'📷 Góc nhìn 3':'📷 Góc nhìn 1';char.visible=third;},{passive:false});
-
-// === NÚT ĐỔI BUỔI ===
-const btnT=document.getElementById('btnTime');
-function applyTime(i){const T=TIMES[i];btnT.textContent=T.name;
-scene.fog.color.setHex(T.fogCol);scene.fog.density=T.fogD;
-sun.position.set(...T.sunPos);sun.color.setRGB(...T.sunCol);sun.intensity=T.sunInt;
-ambLight.intensity=T.amb;
-skyMat.uniforms.uSky1.value.set(...T.sky1);skyMat.uniforms.uSky2.value.set(...T.sky2);
-skyMat.uniforms.uHor.value.set(...T.hor);skyMat.uniforms.uSunPos.value.set(...T.sunPos);
-skyMat.uniforms.uSunCol.value.set(...T.sunCol);skyMat.uniforms.uNight.value=(i===3)?1:0;}
-btnT.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();timeIdx=(timeIdx+1)%4;applyTime(timeIdx);},{passive:false});
-
-// === MÀN HÌNH NGANG ===
-if(innerHeight>innerWidth){const h=document.getElementById('hint');h.style.opacity='1';setTimeout(()=>h.style.opacity='0',3000);}
-document.addEventListener('touchstart',()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}},{once:true});
+btnV.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();
+third=!third;btnV.textContent=third?'📷 Góc nhìn 3':'📷 Góc nhìn 1';
+char.visible=third;},{passive:false});
+btnV.addEventListener('click',()=>{third=!third;
+btnV.textContent=third?'📷 Góc nhìn 3':'📷 Góc nhìn 1';char.visible=third;});
 
 // === PLAYER + GAME LOOP ===
 const player=new THREE.Vector3(0,getH(0,0)+1.7,0);
-const SPEED=9,clock=new THREE.Clock();
-let elapsed=0,isMoving=false;
-const camTgt=new THREE.Vector3();
+const SPEED=8,clock=new THREE.Clock();
+let elapsed=0,inWater=false,swimT=0,vy=0;
+const camTgt=new THREE.Vector3(),stateEl=document.getElementById('state');
 
 function loop(){
 requestAnimationFrame(loop);
 const dt=Math.min(clock.getDelta(),0.05);elapsed+=dt;
 
-// ✅ FIX: hướng đi LUÔN theo camera hiện tại
+// Di chuyển
 const sinY=Math.sin(camYaw),cosY=Math.cos(camYaw);
 const mx=(jz*sinY+jx*cosY)*SPEED*dt;
 const mz=(jz*cosY-jx*sinY)*SPEED*dt;
 player.x+=mx;player.z+=mz;
-player.x=Math.max(-T_SIZE/2+3,Math.min(T_SIZE/2-3,player.x));
-player.z=Math.max(-T_SIZE/2+3,Math.min(T_SIZE/2-3,player.z));
-player.y+=(getH(player.x,player.z)+1.7-player.y)*0.15;
-isMoving=(jx!==0||jz!==0);
+player.x=Math.max(-MAP/2+3,Math.min(MAP/2-3,player.x));
+player.z=Math.max(-MAP/2+3,Math.min(MAP/2-3,player.z));
 
-// Nhân vật + animation
-char.position.set(player.x,player.y-1.7,player.z);
-if(isMoving){
-char.rotation.y=Math.atan2(mx,mz);
-const sw=Math.sin(elapsed*10)*0.45;
-armLP.rotation.x=sw;armRP.rotation.x=-sw;
-legLP.rotation.x=-sw;legRP.rotation.x=sw;
+const groundH=getH(player.x,player.z);
+inWater=(groundH<WATER_Y&&player.y<WATER_Y+0.5);
+
+if(inWater){
+swimT+=dt*3;
+player.y+=(WATER_Y+0.3+Math.sin(swimT)*0.06-player.y)*0.1;vy=0;
+stateEl.textContent='🏊 Đang bơi';
+// Anim bơi
+armLP.rotation.x=Math.sin(swimT*2.5)*1.3;
+armRP.rotation.x=Math.sin(swimT*2.5+Math.PI)*1.3;
+legLP.rotation.x=Math.sin(swimT*4)*0.5;
+legRP.rotation.x=Math.sin(swimT*4+Math.PI)*0.5;
 }else{
-armLP.rotation.x*=0.85;armRP.rotation.x*=0.85;
-legLP.rotation.x*=0.85;legRP.rotation.x*=0.85;}
+vy-=20*dt;player.y+=vy*dt;
+if(player.y<groundH+1.7){player.y=groundH+1.7;vy=0;}
+stateEl.textContent='🚶 Đang đi bộ';
+// Anim đi bộ
+const moving=(jx!==0||jz!==0);
+const sw=moving?Math.sin(elapsed*10)*0.5:0;
+armLP.rotation.x+=(sw-armLP.rotation.x)*0.15;
+armRP.rotation.x+=(-sw-armRP.rotation.x)*0.15;
+legLP.rotation.x+=(-sw-legLP.rotation.x)*0.15;
+legRP.rotation.x+=(sw-legRP.rotation.x)*0.15;}
+
+// Nhân vật
+char.position.set(player.x,player.y-1.7,player.z);
+if(jx!==0||jz!==0)char.rotation.y=Math.atan2(mx,mz);
+
+// Nước sóng
+const wp=waterGeo.attributes.position;
+for(let i=0;i<wp.count;i++){
+const x=wp.getX(i),z=wp.getZ(i);
+wp.setY(i,Math.sin(x*0.3+elapsed*1.5)*0.12+Math.cos(z*0.25+elapsed*1.2)*0.09);}
+wp.needsUpdate=true;waterGeo.computeVertexNormals();
 
 // Camera
 if(third){
-const dist=6;
-camTgt.set(
-player.x+Math.sin(camYaw)*dist*Math.cos(camPitch),
+const dist=7;
+camTgt.set(player.x+Math.sin(camYaw)*dist*Math.cos(camPitch),
 player.y+1.5+Math.sin(camPitch)*dist,
 player.z+Math.cos(camYaw)*dist*Math.cos(camPitch));
+if(camTgt.y<getH(camTgt.x,camTgt.z)+0.5)camTgt.y=getH(camTgt.x,camTgt.z)+0.5;
 camera.position.lerp(camTgt,0.1);
 camera.lookAt(player.x,player.y+0.3,player.z);
 }else{
 camera.position.copy(player);
 camera.rotation.order='YXZ';
-camera.rotation.y=camYaw;
-camera.rotation.x=camPitch;
-camera.rotation.z=0;}
+camera.rotation.y=camYaw;camera.rotation.x=-camPitch;camera.rotation.z=0;}
 
-skyMat.uniforms.uTime.value=elapsed;
 renderer.render(scene,camera);}
-applyTime(0);loop();
 
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+// Khởi tạo
+applyGfx(gfxIdx);
+char.visible=third;
+loop();
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
 </body>
 </html>
