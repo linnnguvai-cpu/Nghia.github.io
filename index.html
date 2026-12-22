@@ -1,329 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>🌍 Open World 3D</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Spider-Man: City Swing</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{overflow:hidden;touch-action:none;background:#000;font-family:sans-serif;user-select:none}
-canvas{display:block;touch-action:none}
-#joy{position:fixed;bottom:25px;left:20px;width:130px;height:130px;border-radius:50%;
-background:rgba(255,255,255,0.12);border:2px solid rgba(255,255,255,0.35);z-index:20}
-#knob{position:absolute;width:54px;height:54px;border-radius:50%;
-background:rgba(255,255,255,0.5);top:38px;left:38px;pointer-events:none}
-.btn{position:fixed;padding:11px 15px;background:rgba(0,0,0,0.7);color:#fff;
-border:2px solid rgba(255,255,255,0.5);border-radius:22px;font-size:13px;
-font-weight:bold;z-index:20;text-align:center}
-#btnGfx{top:15px;right:15px}
-#btnView{top:65px;right:15px}
-#btnTime{top:115px;right:15px}
-#state{position:fixed;top:15px;left:15px;color:#fff;font-size:13px;
-background:rgba(0,0,0,0.5);padding:8px 14px;border-radius:16px;z-index:20}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f;font-family:system-ui,Arial;color:#fff;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
+.panel{background:#07111fcc;border:1px solid #ffffff33;border-radius:12px;padding:9px 12px;backdrop-filter:blur(8px);font-weight:700;text-shadow:0 2px 4px #000}
+#help{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#07111fdd;border:1px solid #ffffff44;border-radius:14px;padding:10px 14px;text-align:center;font-size:13px;white-space:nowrap;pointer-events:none}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#07111f99,#07111fee)}
+.card{width:min(90vw,420px);padding:24px;border-radius:20px;text-align:center;background:#101f33;border:1px solid #ffffff33;box-shadow:0 20px 60px #0008}
+h1{margin:0 0 8px;font-size:30px}p{line-height:1.5;color:#d5e2f2}
+button{border:0;border-radius:12px;padding:13px 22px;font-size:17px;font-weight:800;color:white;background:linear-gradient(135deg,#e52d3d,#a90f28);box-shadow:0 5px 0 #690c1b}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #690c1b}
+#restart{position:fixed;right:14px;bottom:14px;display:none}
 </style>
 </head>
 <body>
-<div id="joy"><div id="knob"></div></div>
-<div class="btn" id="btnGfx">🎨 Đồ hoạ: Cao</div>
-<div class="btn" id="btnView">📷 Góc nhìn 3</div>
-<div class="btn" id="btnTime">☀️ Trưa</div>
-<div id="state">🚶 Đang đi bộ</div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<canvas id="game"></canvas>
+<div id="hud"><div class="panel">🕷️ SPIDER-MAN<br><small>Điểm: <span id="score">0</span></small></div><div class="panel">Kỷ lục: <span id="best">0</span><br><small id="status">Sẵn sàng</small></div></div>
+<div id="help">Chạm và giữ màn hình để bắn tơ · Thả ra để buông tơ</div>
+<button id="restart">Chơi lại</button>
+<div id="start"><div class="card"><h1>🕷️ Spider-Man</h1><p>Đu tơ qua thành phố, né các tòa nhà và bay càng xa càng tốt.</p><p><b>Chạm giữ</b> để bám tơ. <b>Thả tay</b> để phóng đi.</p><button id="play">BẮT ĐẦU</button></div></div>
 <script>
-// === 3 MỨC ĐỒ HOẠ ===
-const GFX=[
-{name:'🎨 Đồ hoạ: Thấp',trees:60,grass:0,shadow:false,shadowSize:0,waterSeg:32,aa:false,pixel:1},
-{name:'🎨 Đồ hoạ: Trung bình',trees:120,grass:800,shadow:true,shadowSize:1024,waterSeg:64,aa:true,pixel:1.5},
-{name:'🎨 Đồ hoạ: Cao',trees:200,grass:2000,shadow:true,shadowSize:2048,waterSeg:128,aa:true,pixel:2}
-];
-let gfxIdx=2;
-
-// === SCENE ===
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87ceeb);
-scene.fog=new THREE.Fog(0x87ceeb,50,180);
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,300);
-let renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.1;
-document.body.appendChild(renderer.domElement);
-
-// === ÁNH SÁNG ===
-const sun=new THREE.DirectionalLight(0xfff5e0,1.5);
-sun.position.set(30,50,20);
-sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
-sun.shadow.camera.left=-70;sun.shadow.camera.right=70;
-sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;
-sun.shadow.camera.near=1;sun.shadow.camera.far=200;
-scene.add(sun);
-scene.add(new THREE.AmbientLight(0x6688aa,0.5));
-scene.add(new THREE.HemisphereLight(0x88ccff,0x445522,0.5));
-
-// === BẦU TRỜI GRADIENT ===
-const skyGeo=new THREE.SphereGeometry(250,24,16);
-const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,
-vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-fragmentShader:`varying vec3 vP;void main(){float h=normalize(vP).y;
-vec3 top=vec3(0.15,0.4,0.85);vec3 mid=vec3(0.5,0.7,0.95);vec3 hor=vec3(0.85,0.8,0.7);
-vec3 c=mix(hor,mid,smoothstep(0.,0.15,h));c=mix(c,top,smoothstep(0.15,0.6,h));
-gl_FragColor=vec4(c,1.);}`
-});
-scene.add(new THREE.Mesh(skyGeo,skyMat));
-
-// === ÁP DỤNG MỨC ĐỒ HOẠ ===
-function applyGfx(idx){
-const g=GFX[idx];
-renderer.setPixelRatio(Math.min(devicePixelRatio,g.pixel));
-renderer.shadowMap.enabled=g.shadow;
-sun.castShadow=g.shadow;
-if(g.shadow)sun.shadow.mapSize.set(g.shadowSize,g.shadowSize);
-document.getElementById('btnGfx').textContent=g.name;
-buildTrees(g.trees);
-buildGrass(g.grass);
-rebuildWater(g.waterSeg);
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),statusEl=document.getElementById('status');
+let W=0,H=0,dpr=1,player,buildings=[],web=null,cam=0,score=0,best=Number(localStorage.getItem('spiderBest')||0),running=false,dead=false,holding=false,frame=0,particles=[];
+bestEl.textContent=best;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(player&&!running)player.y=H*.38}
+addEventListener('resize',resize);resize();
+function reset(){player={x:100,y:H*.38,vx:4.2,vy:0,r:15};buildings=[];particles=[];web=null;cam=0;score=0;frame=0;dead=false;running=true;holding=false;scoreEl.textContent='0';statusEl.textContent='Đang đu';document.getElementById('restart').style.display='none';for(let i=0;i<9;i++)addBuilding(i*210+260)}
+function addBuilding(x){let h=130+Math.random()*Math.max(100,H*.42);buildings.push({x,w:75+Math.random()*70,h,lit:Math.random()})}
+function attach(){if(!running||dead||web)return;let ax=player.x+125,ay=Math.max(55,player.y-155-Math.random()*80);web={x:ax,y:ay,len:Math.hypot(ax-player.x,ay-player.y)};statusEl.textContent='Đang bám tơ'}
+function release(){if(!web)return;let dx=player.x-web.x,dy=player.y-web.y,dist=Math.hypot(dx,dy)||1;let tx=-dy/dist,ty=dx/dist;if(player.vx*tx+player.vy*ty<0){tx=-tx;ty=-ty}let speed=Math.max(6,Math.hypot(player.vx,player.vy));player.vx=tx*speed+1.2;player.vy=ty*speed;web=null;statusEl.textContent='Bay tự do'}
+function down(e){e.preventDefault();if(!running||dead)return;holding=true;attach()}
+function up(e){e.preventDefault();holding=false;release()}
+canvas.addEventListener('pointerdown',down);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+function end(){dead=true;running=false;statusEl.textContent='Va chạm';if(score>best){best=score;localStorage.setItem('spiderBest',best);bestEl.textContent=best}document.getElementById('restart').style.display='block'}
+function update(){
+ if(!running)return;frame++;
+ // Camera and world motion
+ player.vy+=.34;player.vx+=(4.5-player.vx)*.006;
+ player.x+=player.vx;player.y+=player.vy;
+ if(web){let dx=player.x-web.x,dy=player.y-web.y,d=Math.hypot(dx,dy)||1;let nx=dx/d,ny=dy/d;player.x=web.x+nx*web.len;player.y=web.y+ny*web.len;let radial=player.vx*nx+player.vy*ny;player.vx-=radial*nx;player.vy-=radial*ny;player.vy+=.23;if(!holding)release()}
+ cam=Math.max(0,player.x-W*.28);score=Math.max(score,Math.floor(cam/10));scoreEl.textContent=score;
+ for(let b of buildings){let sx=b.x-cam;if(sx+b.w<0){b.x+=buildings.length*210+Math.random()*80;b.h=130+Math.random()*Math.max(100,H*.42);b.w=75+Math.random()*70;b.lit=Math.random()}
+ let top=H-b.h;if(player.x+player.r>b.x&&player.x-player.r<b.x+b.w&&player.y+player.r>top){end();break}}
+ if(player.y>H+40||player.y< -100)end();
 }
-  </script>
-  // === ĐỊA HÌNH ===
-const MAP=120,WATER_Y=0.3;
-function getH(x,z){
-let h=Math.sin(x*0.06)*Math.cos(z*0.05)*2.5+Math.sin(x*0.03+z*0.04)*1.8+1.2;
-const d1=Math.hypot(x-15,z-10);h-=Math.exp(-d1*d1/150)*5;
-const d2=Math.hypot(x+30,z+25);h-=Math.exp(-d2*d2/100)*4;
-return h;
+function drawCity(){
+ let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#172a4b');sky.addColorStop(.55,'#365d7b');sky.addColorStop(1,'#f09a65');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#ffd49a';ctx.beginPath();ctx.arc(W*.78,H*.22,38,0,Math.PI*2);ctx.fill();
+ // distant skyline
+ for(let i=0;i<18;i++){let x=((i*137-cam*.22)%(W+180)+W+180)%(W+180)-80,h=100+(i*47%170);ctx.fillStyle='#17283d';ctx.fillRect(x,H-h,65,h)}
+ for(let b of buildings){let x=b.x-cam;if(x>W+10||x+b.w< -10)continue;let top=H-b.h;let g=ctx.createLinearGradient(x,top,x+b.w, H);g.addColorStop(0,'#18283d');g.addColorStop(1,'#0b1729');ctx.fillStyle=g;ctx.fillRect(x,top,b.w,b.h);ctx.fillStyle='#f7c77a';for(let yy=top+14;yy<H-10;yy+=22)for(let xx=x+10;xx<x+b.w-7;xx+=18)if(((Math.floor(xx)+Math.floor(yy)+Math.floor(b.lit*10))%3)!==0)ctx.fillRect(xx,yy,7,10);ctx.fillStyle='#0a1422';ctx.fillRect(x,top,b.w,5)}
 }
-const tGeo=new THREE.PlaneGeometry(MAP,MAP,80,80);tGeo.rotateX(-Math.PI/2);
-const tp=tGeo.attributes.position;const cols=[];
-const cG=new THREE.Color(0x4a9e4a),cS=new THREE.Color(0xd4c47a),cR=new THREE.Color(0x8a8a8a);
-for(let i=0;i<tp.count;i++){
-const x=tp.getX(i),z=tp.getZ(i),h=getH(x,z);tp.setY(i,h);
-let c=cG.clone();if(h<WATER_Y+0.4)c=cS.clone();else if(h>4)c=cR.clone();
-cols.push(c.r,c.g,c.b);}
-tGeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
-tGeo.computeVertexNormals();
-const terrain=new THREE.Mesh(tGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.9}));
-terrain.receiveShadow=true;scene.add(terrain);
-
-// === NƯỚC ===
-let waterMesh,waterGeo;
-function rebuildWater(seg){
-if(waterMesh)scene.remove(waterMesh);
-waterGeo=new THREE.PlaneGeometry(MAP,MAP,seg,seg);waterGeo.rotateX(-Math.PI/2);
-waterMesh=new THREE.Mesh(waterGeo,new THREE.MeshPhysicalMaterial({
-color:0x1177bb,transparent:true,opacity:0.6,roughness:0.05,metalness:0.1,
-transmission:0.4,thickness:1.5}));
-waterMesh.position.y=WATER_Y;waterMesh.receiveShadow=true;scene.add(waterMesh);}
-rebuildWater(128);
-const wBase=[];
-
-// === 3 LOẠI CÂY ĐẸP ===
-let treeGroup=new THREE.Group();scene.add(treeGroup);
-function buildTrees(count){
-scene.remove(treeGroup);treeGroup=new THREE.Group();
-const dm=new THREE.Object3D();
-for(let i=0;i<count;i++){
-const x=(Math.random()-0.5)*MAP*0.88,z=(Math.random()-0.5)*MAP*0.88;
-const h=getH(x,z);if(h<WATER_Y+0.3)continue;
-const type=Math.floor(Math.random()*3),s=0.7+Math.random()*0.8;
-const tree=new THREE.Group();
-if(type===0){// Cây thông 3 tầng
-const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.1*s,0.18*s,1.8*s,6),
-new THREE.MeshStandardMaterial({color:0x5c3a1e,roughness:0.9}));
-trunk.position.y=0.9*s;trunk.castShadow=true;tree.add(trunk);
-for(let j=0;j<3;j++){
-const r=(1.2-j*0.3)*s,yy=(1.8+j*1.0)*s;
-const leaf=new THREE.Mesh(new THREE.ConeGeometry(r,1.4*s,8),
-new THREE.MeshStandardMaterial({color:0x1a6b28,roughness:0.8}));
-leaf.position.y=yy;leaf.castShadow=true;tree.add(leaf);}
-}else if(type===1){// Cây tròn (oak)
-const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.12*s,0.2*s,2.2*s,6),
-new THREE.MeshStandardMaterial({color:0x6b4226,roughness:0.9}));
-trunk.position.y=1.1*s;trunk.castShadow=true;tree.add(trunk);
-const crown=new THREE.Mesh(new THREE.SphereGeometry(1.3*s,10,8),
-new THREE.MeshStandardMaterial({color:0x2d8a2d,roughness:0.7}));
-crown.position.y=3*s;crown.castShadow=true;tree.add(crown);
-const c2=new THREE.Mesh(new THREE.SphereGeometry(0.8*s,8,6),
-new THREE.MeshStandardMaterial({color:0x35a035,roughness:0.7}));
-c2.position.set(0.5*s,2.6*s,0.3*s);c2.castShadow=true;tree.add(c2);
-}else{// Cây hoa (màu hồng/vàng)
-const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.08*s,0.14*s,1.6*s,6),
-new THREE.MeshStandardMaterial({color:0x7a5230,roughness:0.9}));
-trunk.position.y=0.8*s;trunk.castShadow=true;tree.add(trunk);
-const fc=Math.random()>0.5?0xff88aa:0xffcc44;
-const fl=new THREE.Mesh(new THREE.SphereGeometry(0.9*s,8,6),
-new THREE.MeshStandardMaterial({color:fc,roughness:0.5}));
-fl.position.y=2.2*s;fl.castShadow=true;tree.add(fl);
-const f2=new THREE.Mesh(new THREE.SphereGeometry(0.5*s,6,5),
-new THREE.MeshStandardMaterial({color:0xffaacc,roughness:0.5}));
-f2.position.set(0.4*s,1.9*s,-0.2*s);tree.add(f2);}
-tree.position.set(x,h,z);tree.rotation.y=Math.random()*6.28;
-treeGroup.add(tree);}
-scene.add(treeGroup);}
-
-// === CỎ ===
-let grassMesh;
-function buildGrass(count){
-if(grassMesh)scene.remove(grassMesh);
-if(count===0)return;
-const gG=new THREE.ConeGeometry(0.04,0.5,4);
-const gM=new THREE.MeshLambertMaterial({color:0x3daa35});
-grassMesh=new THREE.InstancedMesh(gG,gM,count);
-const dm=new THREE.Object3D();
-for(let i=0;i<count;i++){
-const x=(Math.random()-0.5)*MAP*0.85,z=(Math.random()-0.5)*MAP*0.85;
-const h=getH(x,z);if(h<WATER_Y+0.2){continue;}
-dm.position.set(x,h+0.25,z);dm.scale.setScalar(0.5+Math.random()*0.9);
-dm.rotation.set(0,Math.random()*6,0);dm.updateMatrix();
-grassMesh.setMatrixAt(i,dm.matrix);}
-scene.add(grassMesh);}
-
-// === NHÂN VẬT ===
-const char=new THREE.Group();
-const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:0.05});
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(0.25,0.5,6,12),M(0x2255aa));
-torso.position.y=1.05;torso.castShadow=true;char.add(torso);
-const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,12,12),M(0xffcc99));
-head.position.y=1.62;head.castShadow=true;char.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,8,0,6.28,0,1.7),M(0x2a1505));
-hair.position.y=1.68;char.add(hair);
-const eM=new THREE.MeshBasicMaterial({color:0x111111});
-const eL=new THREE.Mesh(new THREE.SphereGeometry(0.03,6,6),eM);
-eL.position.set(-0.07,1.64,-0.17);char.add(eL);
-const eR=eL.clone();eR.position.x=0.07;char.add(eR);
-const aG=new THREE.CapsuleGeometry(0.06,0.3,4,6);
-const armLP=new THREE.Group();armLP.position.set(-0.33,1.3,0);
-const armL=new THREE.Mesh(aG,M(0x2255aa));armL.position.y=-0.2;armL.castShadow=true;armLP.add(armL);char.add(armLP);
-const armRP=new THREE.Group();armRP.position.set(0.33,1.3,0);
-const armR=new THREE.Mesh(aG,M(0x2255aa));armR.position.y=-0.2;armR.castShadow=true;armRP.add(armR);char.add(armRP);
-const lG=new THREE.CapsuleGeometry(0.08,0.3,4,6);
-const legLP=new THREE.Group();legLP.position.set(-0.12,0.72,0);
-const legL=new THREE.Mesh(lG,M(0x333344));legL.position.y=-0.22;legL.castShadow=true;legLP.add(legL);char.add(legLP);
-const legRP=new THREE.Group();legRP.position.set(0.12,0.72,0);
-const legR=new THREE.Mesh(lG,M(0x333344));legR.position.y=-0.22;legR.castShadow=true;legRP.add(legR);char.add(legRP);
-scene.add(char);
-</script>
-  // === JOYSTICK ===
-const joyEl=document.getElementById('joy'),knobEl=document.getElementById('knob');
-let joyId=null,jx=0,jz=0;
-function updJoy(t){const r=joyEl.getBoundingClientRect();
-let dx=t.clientX-(r.left+65),dy=t.clientY-(r.top+65);
-const d=Math.min(Math.sqrt(dx*dx+dy*dy),45),a=Math.atan2(dy,dx);
-jx=Math.cos(a)*d/45;jz=Math.sin(a)*d/45;
-knobEl.style.left=(38+Math.cos(a)*d*0.7)+'px';
-knobEl.style.top=(38+Math.sin(a)*d*0.7)+'px';}
-joyEl.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();
-joyId=e.changedTouches[0].identifier;updJoy(e.changedTouches[0]);},{passive:false});
-joyEl.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation();
-for(let t of e.changedTouches)if(t.identifier===joyId)updJoy(t);},{passive:false});
-joyEl.addEventListener('touchend',e=>{e.stopPropagation();
-for(let t of e.changedTouches)if(t.identifier===joyId){joyId=null;jx=0;jz=0;
-knobEl.style.left='38px';knobEl.style.top='38px';}});
-
-// === CAMERA TOUCH ===
-let camId=null,camYaw=0,camPitch=0.35,lastCX=0,lastCY=0;
-renderer.domElement.addEventListener('touchstart',e=>{e.preventDefault();
-const t=e.changedTouches[0];camId=t.identifier;lastCX=t.clientX;lastCY=t.clientY;},{passive:false});
-renderer.domElement.addEventListener('touchmove',e=>{e.preventDefault();
-for(let t of e.changedTouches)if(t.identifier===camId){
-camYaw-=(t.clientX-lastCX)*0.005;
-camPitch=Math.max(-0.2,Math.min(1.2,camPitch+(t.clientY-lastCY)*0.004));
-lastCX=t.clientX;lastCY=t.clientY;}},{passive:false});
-renderer.domElement.addEventListener('touchend',e=>{
-for(let t of e.changedTouches)if(t.identifier===camId)camId=null;});
-
-// === NÚT ĐỒ HOẠ ===
-document.getElementById('btnGfx').addEventListener('touchstart',e=>{
-e.preventDefault();e.stopPropagation();gfxIdx=(gfxIdx+1)%3;applyGfx(gfxIdx);},{passive:false});
-document.getElementById('btnGfx').addEventListener('click',()=>{gfxIdx=(gfxIdx+1)%3;applyGfx(gfxIdx);});
-
-// === NÚT GÓC NHÌN ===
-let third=true;
-const btnV=document.getElementById('btnView');
-btnV.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();
-third=!third;btnV.textContent=third?'📷 Góc nhìn 3':'📷 Góc nhìn 1';
-char.visible=third;},{passive:false});
-btnV.addEventListener('click',()=>{third=!third;
-btnV.textContent=third?'📷 Góc nhìn 3':'📷 Góc nhìn 1';char.visible=third;});
-
-// === PLAYER + GAME LOOP ===
-const player=new THREE.Vector3(0,getH(0,0)+1.7,0);
-const SPEED=8,clock=new THREE.Clock();
-let elapsed=0,inWater=false,swimT=0,vy=0;
-const camTgt=new THREE.Vector3(),stateEl=document.getElementById('state');
-
-function loop(){
-requestAnimationFrame(loop);
-const dt=Math.min(clock.getDelta(),0.05);elapsed+=dt;
-
-// Di chuyển
-const sinY=Math.sin(camYaw),cosY=Math.cos(camYaw);
-const mx=(jz*sinY+jx*cosY)*SPEED*dt;
-const mz=(jz*cosY-jx*sinY)*SPEED*dt;
-player.x+=mx;player.z+=mz;
-player.x=Math.max(-MAP/2+3,Math.min(MAP/2-3,player.x));
-player.z=Math.max(-MAP/2+3,Math.min(MAP/2-3,player.z));
-
-const groundH=getH(player.x,player.z);
-inWater=(groundH<WATER_Y&&player.y<WATER_Y+0.5);
-
-if(inWater){
-swimT+=dt*3;
-player.y+=(WATER_Y+0.3+Math.sin(swimT)*0.06-player.y)*0.1;vy=0;
-stateEl.textContent='🏊 Đang bơi';
-// Anim bơi
-armLP.rotation.x=Math.sin(swimT*2.5)*1.3;
-armRP.rotation.x=Math.sin(swimT*2.5+Math.PI)*1.3;
-legLP.rotation.x=Math.sin(swimT*4)*0.5;
-legRP.rotation.x=Math.sin(swimT*4+Math.PI)*0.5;
-}else{
-vy-=20*dt;player.y+=vy*dt;
-if(player.y<groundH+1.7){player.y=groundH+1.7;vy=0;}
-stateEl.textContent='🚶 Đang đi bộ';
-// Anim đi bộ
-const moving=(jx!==0||jz!==0);
-const sw=moving?Math.sin(elapsed*10)*0.5:0;
-armLP.rotation.x+=(sw-armLP.rotation.x)*0.15;
-armRP.rotation.x+=(-sw-armRP.rotation.x)*0.15;
-legLP.rotation.x+=(-sw-legLP.rotation.x)*0.15;
-legRP.rotation.x+=(sw-legRP.rotation.x)*0.15;}
-
-// Nhân vật
-char.position.set(player.x,player.y-1.7,player.z);
-if(jx!==0||jz!==0)char.rotation.y=Math.atan2(mx,mz);
-
-// Nước sóng
-const wp=waterGeo.attributes.position;
-for(let i=0;i<wp.count;i++){
-const x=wp.getX(i),z=wp.getZ(i);
-wp.setY(i,Math.sin(x*0.3+elapsed*1.5)*0.12+Math.cos(z*0.25+elapsed*1.2)*0.09);}
-wp.needsUpdate=true;waterGeo.computeVertexNormals();
-
-// Camera
-if(third){
-const dist=7;
-camTgt.set(player.x+Math.sin(camYaw)*dist*Math.cos(camPitch),
-player.y+1.5+Math.sin(camPitch)*dist,
-player.z+Math.cos(camYaw)*dist*Math.cos(camPitch));
-if(camTgt.y<getH(camTgt.x,camTgt.z)+0.5)camTgt.y=getH(camTgt.x,camTgt.z)+0.5;
-camera.position.lerp(camTgt,0.1);
-camera.lookAt(player.x,player.y+0.3,player.z);
-}else{
-camera.position.copy(player);
-camera.rotation.order='YXZ';
-camera.rotation.y=camYaw;camera.rotation.x=-camPitch;camera.rotation.z=0;}
-
-renderer.render(scene,camera);}
-
-// Khởi tạo
-applyGfx(gfxIdx);
-char.visible=third;
-loop();
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+function drawHero(){
+ let x=player.x-cam,y=player.y;
+ if(web){ctx.strokeStyle='#f5f7ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(web.x-cam,web.y);ctx.stroke()}
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(player.vy,player.vx)*.35);
+ // limbs
+ ctx.lineCap='round';ctx.lineWidth=9;ctx.strokeStyle='#172c54';
+ ctx.beginPath();ctx.moveTo(-3,3);ctx.lineTo(-18,22);ctx.lineTo(-27,28);ctx.moveTo(5,4);ctx.lineTo(19,17);ctx.lineTo(26,12);ctx.stroke();
+ ctx.strokeStyle='#b91f35';ctx.beginPath();ctx.moveTo(-7,-1);ctx.lineTo(-18,-14);ctx.moveTo(7,-1);ctx.lineTo(18,-15);ctx.stroke();
+ // torso
+ ctx.fillStyle='#c9233b';ctx.beginPath();ctx.ellipse(0,2,12,19,.1,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#173b70';ctx.fillRect(-9,7,18,12);
+ // head
+ ctx.fillStyle='#c9233b';ctx.beginPath();ctx.arc(0,-22,12,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-5,-23,4,6,-.35,0,Math.PI*2);ctx.ellipse(5,-23,4,6,.35,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#711525';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,-10);ctx.lineTo(0,-5);ctx.lineTo(5,-10);ctx.stroke();
+ ctx.restore();
+}
+function draw(){ctx.clearRect(0,0,W,H);drawCity();if(player)drawHero();if(dead){ctx.fillStyle='#07111f99';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 32px system-ui';ctx.fillText('ĐỤNG TÒA NHÀ!',W/2,H*.43);ctx.font='18px system-ui';ctx.fillText('Điểm: '+score,W/2,H*.43+34)}}
+function loop(){update();draw();requestAnimationFrame(loop)}
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';reset()};
+document.getElementById('restart').onclick=reset;
+player={x:100,y:H*.38,vx:4,vy:0,r:15};loop();
+})();
 </script>
 </body>
 </html>
