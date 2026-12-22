@@ -98,7 +98,8 @@ scene.add(sun);
 const ambLight=new THREE.AmbientLight(0x6688aa,TIMES[0].amb);
 scene.add(ambLight);
 scene.add(new THREE.HemisphereLight(0x88bbff,0x445520,0.35));
-scene.fog=new THREE.FogExp2(TIMES[0].fogCol,TIMES[0].fogD);// === ĐỊA HÌNH ===
+scene.fog=new THREE.FogExp2(TIMES[0].fogCol,TIMES[0].fogD);
+  // === ĐỊA HÌNH ===
 const T_SIZE=220,T_SEG=80;
 function getH(x,z){return Math.sin(x*0.035)*2.5+Math.cos(z*0.04)*2+Math.sin((x+z)*0.018)*3.5;}
 const tGeo=new THREE.PlaneGeometry(T_SIZE,T_SIZE,T_SEG,T_SEG);
@@ -178,11 +179,10 @@ const legR=new THREE.Mesh(lG,lM);legR.position.y=-0.22;legR.castShadow=true;legR
 // Ba lô
 const bp=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.32,0.14),new THREE.MeshLambertMaterial({color:0x8B4513}));
 bp.position.set(0,1.1,0.27);bp.castShadow=true;char.add(bp);
-char.visible=false;scene.add(char);// === JOYSTICK ===
+char.visible=false;scene.add(char);
+  // === JOYSTICK ===
 const joyEl=document.getElementById('joy'),knobEl=document.getElementById('knob');
 let joyId=null,jx=0,jz=0;
-let moveYaw=0,joyActive=false;
-
 function updJoy(t){
 const r=joyEl.getBoundingClientRect();
 let dx=t.clientX-(r.left+65),dy=t.clientY-(r.top+65);
@@ -190,54 +190,20 @@ const d=Math.min(Math.sqrt(dx*dx+dy*dy),45),a=Math.atan2(dy,dx);
 jx=Math.cos(a)*d/45;jz=Math.sin(a)*d/45;
 knobEl.style.left=(38+Math.cos(a)*d*0.7)+'px';
 knobEl.style.top=(38+Math.sin(a)*d*0.7)+'px';}
+joyEl.addEventListener('touchstart',e=>{e.preventDefault();joyId=e.changedTouches[0].identifier;updJoy(e.changedTouches[0]);},{passive:false});
+joyEl.addEventListener('touchmove',e=>{e.preventDefault();for(let t of e.changedTouches)if(t.identifier===joyId)updJoy(t);},{passive:false});
+joyEl.addEventListener('touchend',e=>{for(let t of e.changedTouches)if(t.identifier===joyId){joyId=null;jx=0;jz=0;knobEl.style.left='38px';knobEl.style.top='38px';}});
 
-joyEl.addEventListener('touchstart',e=>{
-e.preventDefault();
-joyId=e.changedTouches[0].identifier;
-joyActive=true;
-moveYaw=camYaw;
-updJoy(e.changedTouches[0]);
-},{passive:false});
-
-joyEl.addEventListener('touchmove',e=>{
-e.preventDefault();
-for(let t of e.changedTouches)if(t.identifier===joyId)updJoy(t);
-},{passive:false});
-
-joyEl.addEventListener('touchend',e=>{
-for(let t of e.changedTouches)if(t.identifier===joyId){
-joyId=null;jx=0;jz=0;joyActive=false;
-knobEl.style.left='38px';knobEl.style.top='38px';}
-});
-
-// === CAMERA (vuốt trên canvas) ===
+// === CAMERA ===
 let camId=null,camYaw=0,camPitch=-0.1,lastCX=0,lastCY=0;
-renderer.domElement.addEventListener('touchstart',e=>{
-e.preventDefault();
-const t=e.changedTouches[0];
-camId=t.identifier;lastCX=t.clientX;lastCY=t.clientY;
-},{passive:false});
-renderer.domElement.addEventListener('touchmove',e=>{
-e.preventDefault();
-for(let t of e.changedTouches)if(t.identifier===camId){
-camYaw-=(t.clientX-lastCX)*0.005;
-camPitch-=(t.clientY-lastCY)*0.004;
-camPitch=Math.max(-1.2,Math.min(0.6,camPitch));
-lastCX=t.clientX;lastCY=t.clientY;}
-},{passive:false});
-renderer.domElement.addEventListener('touchend',e=>{
-for(let t of e.changedTouches)if(t.identifier===camId)camId=null;
-});
+renderer.domElement.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];camId=t.identifier;lastCX=t.clientX;lastCY=t.clientY;},{passive:false});
+renderer.domElement.addEventListener('touchmove',e=>{e.preventDefault();for(let t of e.changedTouches)if(t.identifier===camId){camYaw-=(t.clientX-lastCX)*0.005;camPitch-=(t.clientY-lastCY)*0.004;camPitch=Math.max(-1.2,Math.min(0.6,camPitch));lastCX=t.clientX;lastCY=t.clientY;}},{passive:false});
+renderer.domElement.addEventListener('touchend',e=>{for(let t of e.changedTouches)if(t.identifier===camId)camId=null;});
 
 // === NÚT GÓC NHÌN ===
 let third=false;
 const btnV=document.getElementById('btnView');
-btnV.addEventListener('touchstart',e=>{
-e.preventDefault();e.stopPropagation();
-third=!third;
-btnV.textContent=third?'📷 Góc nhìn 3':'📷 Góc nhìn 1';
-char.visible=third;
-},{passive:false});
+btnV.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();third=!third;btnV.textContent=third?'📷 Góc nhìn 3':'📷 Góc nhìn 1';char.visible=third;},{passive:false});
 
 // === NÚT ĐỔI BUỔI ===
 const btnT=document.getElementById('btnTime');
@@ -248,18 +214,11 @@ ambLight.intensity=T.amb;
 skyMat.uniforms.uSky1.value.set(...T.sky1);skyMat.uniforms.uSky2.value.set(...T.sky2);
 skyMat.uniforms.uHor.value.set(...T.hor);skyMat.uniforms.uSunPos.value.set(...T.sunPos);
 skyMat.uniforms.uSunCol.value.set(...T.sunCol);skyMat.uniforms.uNight.value=(i===3)?1:0;}
-btnT.addEventListener('touchstart',e=>{
-e.preventDefault();e.stopPropagation();
-timeIdx=(timeIdx+1)%4;applyTime(timeIdx);
-},{passive:false});
+btnT.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();timeIdx=(timeIdx+1)%4;applyTime(timeIdx);},{passive:false});
 
 // === MÀN HÌNH NGANG ===
-if(innerHeight>innerWidth){
-const h=document.getElementById('hint');
-h.style.opacity='1';setTimeout(()=>h.style.opacity='0',3000);}
-document.addEventListener('touchstart',()=>{
-try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
-},{once:true});
+if(innerHeight>innerWidth){const h=document.getElementById('hint');h.style.opacity='1';setTimeout(()=>h.style.opacity='0',3000);}
+document.addEventListener('touchstart',()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}},{once:true});
 
 // === PLAYER + GAME LOOP ===
 const player=new THREE.Vector3(0,getH(0,0)+1.7,0);
@@ -271,11 +230,10 @@ function loop(){
 requestAnimationFrame(loop);
 const dt=Math.min(clock.getDelta(),0.05);elapsed+=dt;
 
-// ✅ FIX: dùng moveYaw (khóa lúc chạm joystick) thay vì camYaw
-const fx=-Math.sin(moveYaw),fz=-Math.cos(moveYaw);
-const rx=Math.cos(moveYaw),rz=-Math.sin(moveYaw);
-const mx=(-jz*fx+jx*rx)*SPEED*dt;
-const mz=(-jz*fz+jx*rz)*SPEED*dt;
+// ✅ FIX: hướng đi LUÔN theo camera hiện tại
+const sinY=Math.sin(camYaw),cosY=Math.cos(camYaw);
+const mx=(jz*sinY+jx*cosY)*SPEED*dt;
+const mz=(jz*cosY-jx*sinY)*SPEED*dt;
 player.x+=mx;player.z+=mz;
 player.x=Math.max(-T_SIZE/2+3,Math.min(T_SIZE/2-3,player.x));
 player.z=Math.max(-T_SIZE/2+3,Math.min(T_SIZE/2-3,player.z));
@@ -313,10 +271,7 @@ skyMat.uniforms.uTime.value=elapsed;
 renderer.render(scene,camera);}
 applyTime(0);loop();
 
-window.addEventListener('resize',()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
 </body>
 </html>
