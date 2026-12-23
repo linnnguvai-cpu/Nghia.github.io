@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vẻ Đẹp Thiên Nhiên - Thư Viện Ảnh Thư Giãn</title>
+  <style>
+    :root {
+      --bg-color: #0b1116;
+      --card-bg: #131d26;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --glass: rgba(15, 23, 42, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Hero Section */
+    header {
+      position: relative;
+      height: 55vh;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      background: linear-gradient(to bottom, rgba(11, 17, 22, 0.45), var(--bg-color)),
+        url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    }
+
+    header h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    header p {
+      max-width: 620px;
+      font-size: 1.1rem;
+      color: #e2e8f0;
+      margin-bottom: 24px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .hero-btn {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      padding: 12px 26px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);
+    }
+
+    .hero-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+    }
+
+    /* Filter Navigation */
+    .controls {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .filter-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      border-color: var(--accent);
+    }
+
+    /* Gallery Grid */
+    .gallery {
+      max-width: 1280px;
+      margin: 24px auto 60px;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      aspect-ratio: 4 / 3;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+
+    .card:hover img {
+      transform: scale(1.08);
+    }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.1) 55%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      opacity: 0.92;
+      transition: opacity 0.3s ease;
+    }
+
+    .card-tag {
+      display: inline-block;
+      align-self: flex-start;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      backdrop-filter: blur(4px);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.94);
+      backdrop-filter: blur(10px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .lightbox.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .lightbox-top {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      left: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .lightbox-counter {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .lightbox-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .icon-btn.playing {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 90vw;
+      max-height: 76vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .lightbox-content img {
+      max-width: 100%;
+      max-height: 76vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      object-fit: contain;
+    }
+
+    .nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      z-index: 10;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .nav-prev { left: 20px; }
+    .nav-next { right: 20px; }
+
+    .lightbox-caption {
+      margin-top: 16px;
+      text-align: center;
+      max-width: 700px;
+    }
+
+    .lightbox-caption h2 {
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    .lightbox-caption p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    @media (max-width: 640px) {
+      .nav-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 1.2rem;
+      }
+      .nav-prev { left: 10px; }
+      .nav-next { right: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Vẻ Đẹp Thiên Nhiên</h1>
+    <p>Hít thở thật sâu và thả hồn vào những khung cảnh hùng vĩ, yên bình nhất của Trái Đất.</p>
+    <button class="hero-btn" id="startSlideshowBtn">▶ Bắt đầu trình chiếu thư giãn</button>
+  </header>
+
+  <nav class="controls" aria-label="Lọc theo chủ đề">
+    <button class="filter-btn active" data-category="all">Tất cả</button>
+    <button class="filter-btn" data-category="mountain">Núi non</button>
+    <button class="filter-btn" data-category="water">Biển & Hồ</button>
+    <button class="filter-btn" data-category="forest">Rừng cây</button>
+    <button class="filter-btn" data-category="sky">Bình minh & Mây</button>
+  </nav>
+
+  <main class="gallery" id="gallery"></main>
+
+  <!-- Lightbox Xem Ảnh Toàn Màn Hình -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-top">
+      <div class="lightbox-counter" id="lightboxCounter">1 / 12</div>
+      <div class="lightbox-actions">
+        <button class="icon-btn" id="togglePlayBtn">▶ Tự động chuyển</button>
+        <button class="icon-btn" id="closeLightboxBtn">✕ Đóng</button>
+      </div>
+    </div>
+
+    <button class="nav-btn nav-prev" id="prevBtn" aria-label="Ảnh trước">❮</button>
+    <div class="lightbox-content">
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+    <button class="nav-btn nav-next" id="nextBtn" aria-label="Ảnh tiếp theo">❯</button>
+
+    <div class="lightbox-caption">
+      <h2 id="lightboxTitle"></h2>
+      <p id="lightboxDesc"></p>
+    </div>
+  </div>
+
+  <footer>
+    Mẹo: Nhấp vào bất kỳ bức ảnh nào để xem toàn màn hình, dùng phím mũi tên ⬅ ➡ để chuyển ảnh hoặc phím ESC để thoát.
+  </footer>
+
+  <script>
+    const naturePhotos = [
+      {
+        title: "Thung Lũng Yosemite Hùng Vĩ",
+        desc: "Dòng sông phẳng lặng phản chiếu vách đá granit sừng sững giữa rừng thông xanh mướt.",
+        category: "mountain",
+        tag: "Núi non",
+        url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Biển Sương Mù Trên Đỉnh Núi",
+        desc: "Những lớp mây trắng bồng bềnh trôi qua rặng núi lúc sớm mai tạo nên khung cảnh huyền ảo.",
+        category: "sky",
+        tag: "Bình minh & Mây",
+        url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Hồ Nước Trong Xanh Giữa Rặng Thông",
+        desc: "Mặt hồ tĩnh lặng như gương soi bóng dãy núi tuyết xa xa dưới bầu trời trong vắt.",
+        category: "water",
+        tag: "Biển & Hồ",
+        url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Con Đường Mòn Trong Rừng Sâu",
+        desc: "Ánh nắng ban mai xuyên qua tán cây cổ thụ, phủ lên thảm rêu xanh một sắc vàng dịu nhẹ.",
+        category: "forest",
+        tag: "Rừng cây",
+        url: "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Thác Nước Trắng Xóa Giữa Vách Đá",
+        desc: "Dòng nước mát lành đổ xuống từ vách đá rêu phong, mang theo hơi nước tươi mát của núi rừng.",
+        category: "water",
+        tag: "Biển & Hồ",
+        url: "https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Ánh Nắng Hoàng Hôn Trên Đỉnh Đồi",
+        desc: "Khoảnh khắc mặt trời khuất dần sau dãy núi, nhuộm vàng cả một vùng trời bình yên.",
+        category: "sky",
+        tag: "Bình minh & Mây",
+        url: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Rừng Thông Mùa Thu Đầy Sắc Màu",
+        desc: "Sắc xanh của thông hòa quyện cùng sắc vàng cam rực rỡ tạo nên bức tranh thiên nhiên sống động.",
+        category: "forest",
+        tag: "Rừng cây",
+        url: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Dãy Núi Tuyết Phủ Trắng Xóa",
+        desc: "Những đỉnh núi chạm mây mang vẻ đẹp uy nghi và tĩnh lặng giữa đất trời bao la.",
+        category: "mountain",
+        tag: "Núi non",
+        url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Sóng Biển Rì Rào Bên Bờ Cát",
+        desc: "Làn nước biển xanh ngọc bích vỗ nhẹ vào bờ đá, xua tan mọi âu lo thường nhật.",
+        category: "water",
+        tag: "Biển & Hồ",
+        url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Rừng Tre Xanh Mát Thanh Tịnh",
+        desc: "Những thân tre vươn thẳng tắp lên bầu trời, nơi gió thổi qua tạo thành bản nhạc dịu êm.",
+        category: "forest",
+        tag: "Rừng cây",
+        url: "https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Cực Quang Rực Rỡ Trên Bầu Trời Đêm",
+        desc: "Dải ánh sáng xanh lục kỳ ảo nhảy múa trên nền trời đầy sao ở vùng cực lạnh giá.",
+        category: "sky",
+        tag: "Bình minh & Mây",
+        url: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Cao Nguyên Xanh Mướt Mùa Xuân",
+        desc: "Thảm cỏ xanh trải dài bất tận ôm lấy những triền núi uốn lượn mềm mại.",
+        category: "mountain",
+        tag: "Núi non",
+        url: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=1200&q=80"
+      }
+    ];
+
+    const galleryEl = document.getElementById('gallery');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+    const lightboxDesc = document.getElementById('lightboxDesc');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const closeLightboxBtn = document.getElementById('closeLightboxBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const togglePlayBtn = document.getElementById('togglePlayBtn');
+    const startSlideshowBtn = document.getElementById('startSlideshowBtn');
+
+    let filteredPhotos = [...naturePhotos];
+    let currentIndex = 0;
+    let slideshowTimer = null;
+
+    function renderGallery(category) {
+      filteredPhotos = category === 'all'
+        ? [...naturePhotos]
+        : naturePhotos.filter(item => item.category === category);
+
+      galleryEl.innerHTML = '';
+
+      filteredPhotos.forEach((photo, index) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${photo.url}" alt="${photo.title}" loading="lazy"
+               onerror="this.src='https://picsum.photos/seed/${index + 10}/800/600'" />
+          <div class="card-overlay">
+            <span class="card-tag">${photo.tag}</span>
+            <h3>${photo.title}</h3>
+            <p>${photo.desc}</p>
+          </div>
+        `;
+        card.addEventListener('click', () => openLightbox(index));
+        galleryEl.appendChild(card);
+      });
+    }
+
+    function openLightbox(index) {
+      currentIndex = index;
+      updateLightboxContent();
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      stopSlideshow();
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function updateLightboxContent() {
+      const photo = filteredPhotos[currentIndex];
+      lightboxImg.src = photo.url;
+      lightboxImg.alt = photo.title;
+      lightboxTitle.textContent = photo.title;
+      lightboxDesc.textContent = photo.desc;
+      lightboxCounter.textContent = `${currentIndex + 1} / ${filteredPhotos.length}`;
+    }
+
+    function nextPhoto() {
+      currentIndex = (currentIndex + 1) % filteredPhotos.length;
+      updateLightboxContent();
+    }
+
+    function prevPhoto() {
+      currentIndex = (currentIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+      updateLightboxContent();
+    }
+
+    function startSlideshow() {
+      if (slideshowTimer) return;
+      togglePlayBtn.textContent = '⏸ Tạm dừng';
+      togglePlayBtn.classList.add('playing');
+      slideshowTimer = setInterval(nextPhoto, 4000);
+    }
+
+    function stopSlideshow() {
+      if (!slideshowTimer) return;
+      clearInterval(slideshowTimer);
+      slideshowTimer = null;
+      togglePlayBtn.textContent = '▶ Tự động chuyển';
+      togglePlayBtn.classList.remove('playing');
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGallery(btn.dataset.category);
+      });
+    });
+
+    closeLightboxBtn.addEventListener('click', closeLightbox);
+    nextBtn.addEventListener('click', () => { stopSlideshow(); nextPhoto(); });
+    prevBtn.addEventListener('click', () => { stopSlideshow(); prevPhoto(); });
+
+    togglePlayBtn.addEventListener('click', () => {
+      if (slideshowTimer) stopSlideshow();
+      else startSlideshow();
+    });
+
+    startSlideshowBtn.addEventListener('click', () => {
+      openLightbox(0);
+      startSlideshow();
+    });
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') { stopSlideshow(); nextPhoto(); }
+      if (e.key === 'ArrowLeft') { stopSlideshow(); prevPhoto(); }
+    });
+
+    // Khởi tạo thư viện ảnh ban đầu
+    renderGallery('all');
+  </script>
+</body>
+</html>
