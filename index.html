@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ngắm Thiên Nhiên 360° - Không Gian Thực Tế Ảo</title>
+  <title>Ngắm Thiên Nhiên 360° - Sắc Nét & Sống Động</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -12,7 +12,7 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --glass: rgba(10, 18, 28, 0.74);
+      --glass: rgba(10, 18, 28, 0.76);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -23,7 +23,7 @@
       overflow-x: hidden;
     }
     header {
-      min-height: 42vh;
+      min-height: 40vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -120,7 +120,7 @@
       position: absolute;
       top: 12px;
       right: 12px;
-      background: rgba(8, 14, 20, 0.75);
+      background: rgba(8, 14, 20, 0.78);
       backdrop-filter: blur(6px);
       border: 1px solid rgba(56, 189, 248, 0.5);
       color: #7dd3fc;
@@ -159,14 +159,12 @@
     .viewer.clean-mode .restore-ui-btn { display: flex; }
     .ui-top {
       position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 8px;
     }
     .place-box {
       pointer-events: auto;
@@ -175,10 +173,26 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
       padding: 10px 14px;
       border-radius: 14px;
-      max-width: 340px;
+      max-width: 440px;
     }
-    .place-box h2 { font-size: 1.02rem; color: #fff; }
-    .place-box p { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+    .place-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .place-box h2 { font-size: 1rem; color: #fff; }
+    .place-box p { font-size: 0.78rem; color: #cbd5e1; margin-top: 3px; }
+    .compass-pill {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
     .top-actions {
       pointer-events: auto;
       display: flex;
@@ -204,23 +218,11 @@
       border-color: var(--accent);
       font-weight: 700;
     }
-    .compass-pill {
-      position: absolute;
-      top: 86px;
-      right: 14px;
-      background: var(--glass);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      color: #7dd3fc;
-    }
     .ui-bottom {
       position: absolute;
       bottom: 16px;
-      left: 14px;
-      right: 14px;
+      left: 12px;
+      right: 12px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -253,7 +255,7 @@
       bottom: 88px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(8, 14, 20, 0.85);
+      background: rgba(8, 14, 20, 0.86);
       color: #e2e8f0;
       padding: 7px 15px;
       border-radius: 999px;
@@ -290,8 +292,8 @@
 <body>
   <header>
     <h1>Thế Giới Thiên Nhiên 360°</h1>
-    <p>Chạm vào một địa điểm bất kỳ để bước vào khung cảnh, vuốt xoay nhìn mọi hướng và thư giãn.</p>
-    <div class="badge-360">🌐 Vuốt màn hình để ngắm cảnh 360°</div>
+    <p>Chạm vào một địa điểm để bước vào khung cảnh sắc nét, ngắm mặt nước chuyển động và xoay nhìn mọi hướng.</p>
+    <div class="badge-360">🌊 Nước chuyển động 3D & Xoay 360°</div>
   </header>
 
   <nav class="controls">
@@ -310,7 +312,7 @@
 
     <div class="loader" id="loader">
       <div class="spinner"></div>
-      <span>Đang mở không gian 360°...</span>
+      <span>Đang tải ảnh siêu nét & mặt nước 3D...</span>
     </div>
 
     <button class="v-btn restore-ui-btn" id="restoreUiBtn">👁 Hiện nút</button>
@@ -318,7 +320,10 @@
     <div class="viewer-ui">
       <div class="ui-top">
         <div class="place-box">
-          <h2 id="vTitle"></h2>
+          <div class="place-head">
+            <h2 id="vTitle"></h2>
+            <span class="compass-pill" id="compass">🧭 Bắc (0°)</span>
+          </div>
           <p id="vDesc"></p>
         </div>
         <div class="top-actions">
@@ -329,8 +334,7 @@
         </div>
       </div>
 
-      <div class="compass-pill" id="compass">🧭 Bắc (0°)</div>
-      <div class="hint-toast" id="hintToast">👆 Vuốt màn hình để xoay 360° ngắm xung quanh</div>
+      <div class="hint-toast" id="hintToast">👆 Vuốt để xoay 360° • Chụm ngón để phóng to/thu nhỏ</div>
 
       <div class="ui-bottom">
         <div class="nav-group">
@@ -354,83 +358,83 @@
   <script>
     const SCENES = [
       {
+        title: "Thung Lũng Yosemite",
+        desc: "Dòng sông phẳng lặng chảy trôi phản chiếu vách đá giữa rừng thông.",
+        cat: "mountain", waterY: 0.48, flowMode: 1.0,
+        thumb: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=2560&q=90",
+        skyTop: "#1c3b57", skyMid: "#7ea8c4", ground: "#10211c", particle: 0xfff3b0
+      },
+      {
         title: "Vịnh Hạ Long Kỳ Vĩ",
-        desc: "Giữa làn nước ngọc bích bao quanh bởi hàng nghìn đảo đá vôi.",
-        cat: "vietnam",
-        thumb: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1600&q=80",
+        desc: "Giữa làn nước ngọc bích gợn sóng bao quanh bởi hàng nghìn đảo đá vôi.",
+        cat: "vietnam", waterY: 0.48, flowMode: 0.0,
+        thumb: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=2560&q=90",
         skyTop: "#1c4966", skyMid: "#87bdd8", ground: "#0b2e3b", particle: 0xe0f2fe
       },
       {
-        title: "Ruộng Bậc Thang Sa Pa",
-        desc: "Đứng giữa núi rừng Tây Bắc ngắm ruộng bậc thang và biển mây.",
-        cat: "vietnam",
-        thumb: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=1600&q=80",
-        skyTop: "#27445c", skyMid: "#9cb8cc", ground: "#1a2e19", particle: 0xfef9c3
+        title: "Hồ Gương Rặng Thông",
+        desc: "Mặt hồ gợn sóng nhẹ lấp lánh ánh nắng phản chiếu núi tuyết.",
+        cat: "water", waterY: 0.49, flowMode: 0.0,
+        thumb: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=2560&q=90",
+        skyTop: "#1a4d7a", skyMid: "#7cc0e8", ground: "#0b2436", particle: 0xbae6fd
       },
       {
-        title: "Thung Lũng Yosemite",
-        desc: "Dòng sông phẳng lặng phản chiếu vách đá sừng sững giữa rừng thông.",
-        cat: "mountain",
-        thumb: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80",
-        skyTop: "#1c3b57", skyMid: "#7ea8c4", ground: "#10211c", particle: 0xfff3b0
+        title: "Thác Nước Núi Rừng",
+        desc: "Dòng thác trắng xóa đổ xuống hòa cùng làn nước suối mát lạnh.",
+        cat: "water", waterY: 0.62, flowMode: 1.0,
+        thumb: "https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=2560&q=90",
+        skyTop: "#2b4540", skyMid: "#7da89f", ground: "#0d1f1d", particle: 0xe0f2fe
+      },
+      {
+        title: "Bờ Biển Ngọc Bích",
+        desc: "Những con sóng biển rì rào lấp lánh vỗ nhẹ vào bờ cát.",
+        cat: "water", waterY: 0.50, flowMode: 0.0,
+        thumb: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2560&q=90",
+        skyTop: "#1a659e", skyMid: "#8ad4f5", ground: "#183e54", particle: 0xfef9c3
+      },
+      {
+        title: "Ruộng Bậc Thang Sa Pa",
+        desc: "Đứng giữa núi rừng Tây Bắc ngắm biển mây bồng bềnh trôi.",
+        cat: "vietnam", waterY: -1.0, flowMode: 2.0,
+        thumb: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=2560&q=90",
+        skyTop: "#27445c", skyMid: "#9cb8cc", ground: "#1a2e19", particle: 0xfef9c3
       },
       {
         title: "Biển Mây Trên Đỉnh Núi",
         desc: "Mây trắng bồng bềnh trôi qua dãy núi lúc bình minh.",
-        cat: "sky",
-        thumb: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1600&q=80",
+        cat: "sky", waterY: -1.0, flowMode: 2.0,
+        thumb: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=2560&q=90",
         skyTop: "#28394f", skyMid: "#8fa7bf", ground: "#192530", particle: 0xe2e8f0
-      },
-      {
-        title: "Hồ Gương Rặng Thông",
-        desc: "Mặt hồ xanh thẳm phản chiếu núi tuyết bốn phía.",
-        cat: "water",
-        thumb: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80",
-        skyTop: "#1a4d7a", skyMid: "#7cc0e8", ground: "#0b2436", particle: 0xbae6fd
       },
       {
         title: "Lối Mòn Trong Rừng Cổ Thụ",
         desc: "Ánh nắng xuyên qua tán lá xanh mướt và thân cây rêu phong.",
-        cat: "forest",
-        thumb: "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1600&q=80",
+        cat: "forest", waterY: -1.0, flowMode: 2.0,
+        thumb: "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=2560&q=90",
         skyTop: "#243b24", skyMid: "#7ba167", ground: "#111f11", particle: 0xd9f99d
-      },
-      {
-        title: "Thác Nước Núi Rừng",
-        desc: "Làn hơi nước mát lạnh đổ xuống giữa vách đá xanh.",
-        cat: "water",
-        thumb: "https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1433086966358-54859d0ed716?auto=format&fit=crop&w=1600&q=80",
-        skyTop: "#2b4540", skyMid: "#7da89f", ground: "#0d1f1d", particle: 0xe0f2fe
       },
       {
         title: "Hoàng Hôn Trên Đỉnh Đồi",
         desc: "Ánh nắng chiều tà nhuộm vàng cả một vùng trời yên ả.",
-        cat: "sky",
-        thumb: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80",
+        cat: "sky", waterY: -1.0, flowMode: 2.0,
+        thumb: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=2560&q=90",
         skyTop: "#2e2442", skyMid: "#d9895b", ground: "#1a1412", particle: 0xfde68a
       },
       {
-        title: "Dãy Núi Tuyết Hùng Vĩ",
-        desc: "Bao quanh bởi những đỉnh núi tuyết trắng xóa chạm tầng mây.",
-        cat: "mountain",
-        thumb: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80",
-        skyTop: "#13293d", skyMid: "#6f97b8", ground: "#121a21", particle: 0xffffff
-      },
-      {
-        title: "Cực Quang Đêm Đầy Sao",
-        desc: "Ngước nhìn bầu trời đêm chiêm ngưỡng dải cực quang huyền ảo.",
-        cat: "sky",
-        thumb: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=700&q=75",
-        url: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1600&q=80",
+        title: "Cực Quang Trên Hồ Đêm",
+        desc: "Dải cực quang huyền ảo phản chiếu trên mặt hồ gợn sóng.",
+        cat: "sky", waterY: 0.43, flowMode: 0.0,
+        thumb: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=700&q=80",
+        url: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=2560&q=90",
         skyTop: "#050b14", skyMid: "#133b42", ground: "#071018", particle: 0x6ee7b7
       }
     ];
@@ -443,37 +447,89 @@
     const autoRotateBtn = document.getElementById('autoRotateBtn');
     const soundBtn = document.getElementById('soundBtn');
 
-    let currentList = [...SCENES];
-    let currentIdx = 0;
+    const VERTEX_SHADER = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const FRAGMENT_SHADER = `
+      uniform sampler2D uMap;
+      uniform float uTime;
+      uniform float uWaterLevel;
+      uniform float uFlowMode;
+      varying vec2 vUv;
+
+      void main() {
+        vec2 uv = vUv;
+        if (uWaterLevel > 0.0 && uv.y < uWaterLevel) {
+          float depth = clamp((uWaterLevel - uv.y) / uWaterLevel, 0.0, 1.0);
+          float mask = smoothstep(uWaterLevel, uWaterLevel - 0.04, uv.y);
+
+          if (uFlowMode < 0.5) {
+            float w1 = sin(uv.y * 150.0 + uTime * 2.5 + uv.x * 28.0);
+            float w2 = cos(uv.y * 240.0 - uTime * 2.0 + uv.x * 46.0);
+            float amp = (0.0022 + depth * 0.0045) * mask;
+            uv.x += (w1 + w2 * 0.6) * amp;
+            uv.y += w1 * amp * 0.45;
+          } else {
+            float flow = sin(uv.x * 95.0 + uTime * 3.8) * cos(uv.y * 120.0 + uTime * 4.5);
+            float streak = sin(uv.x * 185.0 - uTime * 2.2);
+            float amp = (0.0038 + depth * 0.0055) * mask;
+            uv.x += flow * amp * 0.85;
+            uv.y += (streak * 0.5 + 0.5) * amp * 0.95;
+          }
+
+          vec4 col = texture2D(uMap, uv);
+          float g1 = sin(uv.x * 165.0 + uTime * 2.4) * sin(uv.y * 260.0 - uTime * 3.2);
+          float g2 = sin(uv.x * 98.0 - uTime * 1.8 + uv.y * 140.0);
+          float sparkle = pow(max(0.0, g1 * g2), 5.0) * mask;
+          col.rgb += vec3(0.75, 0.92, 1.0) * sparkle * 0.38;
+          gl_FragColor = col;
+          return;
+        }
+        if (uFlowMode > 1.5 && uv.y > 0.35) {
+          float skyMask = smoothstep(0.35, 0.78, uv.y);
+          uv.y += sin(uv.x * 26.0 + uTime * 0.8) * 0.0016 * skyMask;
+        }
+        gl_FragColor = texture2D(uMap, uv);
+      }
+    `;
+
+    let currentList = [...SCENES], currentIdx = 0;
     let scene, camera, renderer, sphereMesh, particlesMesh, animId;
-    let lon = 90, lat = 2, vx = 0, vy = 0, fov = 72;
+    let lon = 90, lat = 2, vx = 0, vy = 0, fov = 86;
     let isDragging = false, lastX = 0, lastY = 0, pinchDist = 0, autoRotate = false;
     let audioCtx = null, noiseNode = null, soundOn = false;
 
+    function getDefaultFov() {
+      return window.innerWidth < window.innerHeight ? 88 : 74;
+    }
+
     function toggleAmbientSound() {
       if (!soundOn) {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AC();
-        }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AC();
         if (audioCtx.state === 'suspended') audioCtx.resume();
         const bufSize = audioCtx.sampleRate * 2;
         const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
         const data = buf.getChannelData(0);
         let b0 = 0, b1 = 0, b2 = 0;
         for (let i = 0; i < bufSize; i++) {
-          const white = Math.random() * 2 - 1;
-          b0 = 0.99765 * b0 + white * 0.099046;
-          b1 = 0.96300 * b1 + white * 0.296516;
-          b2 = 0.57000 * b2 + white * 1.052691;
-          data[i] = (b0 + b1 + b2 + white * 0.18) * 0.03;
+          const w = Math.random() * 2 - 1;
+          b0 = 0.99765 * b0 + w * 0.099046;
+          b1 = 0.96300 * b1 + w * 0.296516;
+          b2 = 0.57000 * b2 + w * 1.052691;
+          data[i] = (b0 + b1 + b2 + w * 0.18) * 0.032;
         }
         noiseNode = audioCtx.createBufferSource();
         noiseNode.buffer = buf;
         noiseNode.loop = true;
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.value = 650;
+        filter.frequency.value = 680;
         noiseNode.connect(filter);
         filter.connect(audioCtx.destination);
         noiseNode.start();
@@ -496,7 +552,7 @@
         card.className = 'card';
         card.innerHTML = `
           <img src="${item.thumb}" alt="${item.title}" loading="lazy" />
-          <span class="card-top-tag">🌐 Vào ngắm 360°</span>
+          <span class="card-top-tag">${item.waterY > 0 ? '🌊 Nước động 360°' : '🌐 Ngắm 360°'}</span>
           <div class="card-overlay">
             <h3>${item.title}</h3>
             <p>${item.desc}</p>
@@ -510,29 +566,40 @@
     function initThree() {
       if (renderer) return;
       scene = new THREE.Scene();
+      fov = getDefaultFov();
       camera = new THREE.PerspectiveCamera(fov, window.innerWidth / window.innerHeight, 1, 1200);
       renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.5));
       renderer.setSize(window.innerWidth, window.innerHeight);
       canvasWrap.appendChild(renderer.domElement);
 
-      const geo = new THREE.SphereGeometry(500, 64, 40);
+      const geo = new THREE.SphereGeometry(500, 72, 48);
       geo.scale(-1, 1, 1);
-      sphereMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uMap: { value: null },
+          uTime: { value: 0 },
+          uWaterLevel: { value: -1.0 },
+          uFlowMode: { value: 0.0 }
+        },
+        vertexShader: VERTEX_SHADER,
+        fragmentShader: FRAGMENT_SHADER
+      });
+      sphereMesh = new THREE.Mesh(geo, mat);
       scene.add(sphereMesh);
 
-      const pCount = 240;
+      const pCount = 220;
       const pGeo = new THREE.BufferGeometry();
       const pos = new Float32Array(pCount * 3);
       for (let i = 0; i < pCount; i++) {
-        const r = 120 + Math.random() * 240;
+        const r = 130 + Math.random() * 230;
         const a = Math.random() * Math.PI * 2;
         pos[i * 3] = Math.cos(a) * r;
-        pos[i * 3 + 1] = (Math.random() - 0.5) * 260;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 240;
         pos[i * 3 + 2] = Math.sin(a) * r;
       }
       pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      particlesMesh = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 2.6, transparent: true, opacity: 0.75 }));
+      particlesMesh = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 2.2, transparent: true, opacity: 0.68 }));
       scene.add(particlesMesh);
 
       window.addEventListener('resize', () => {
@@ -544,16 +611,19 @@
     }
 
     function build360Texture(item, onDone) {
-      const W = 2048, H = 1024;
+      const maxSize = renderer.capabilities.maxTextureSize >= 4096 ? 4096 : 2048;
+      const W = maxSize, H = maxSize / 2;
       const cvs = document.createElement('canvas');
       cvs.width = W; cvs.height = H;
       const ctx = cvs.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
 
       const drawBg = () => {
         const g = ctx.createLinearGradient(0, 0, 0, H);
         g.addColorStop(0, item.skyTop);
-        g.addColorStop(0.24, item.skyMid);
-        g.addColorStop(0.76, item.ground);
+        g.addColorStop(0.22, item.skyMid);
+        g.addColorStop(0.80, item.ground);
         g.addColorStop(1, '#04070a');
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
@@ -563,7 +633,9 @@
       img.crossOrigin = 'anonymous';
       img.onload = () => {
         drawBg();
-        const bandY = 170, bandH = 650;
+        const bandY = Math.round(H * 0.14);
+        const bandH = Math.round(H * 0.66);
+
         ctx.drawImage(img, 0, bandY, W / 2, bandH);
         ctx.save();
         ctx.translate(W, 0);
@@ -571,28 +643,38 @@
         ctx.drawImage(img, 0, bandY, W / 2, bandH);
         ctx.restore();
 
-        const topFade = ctx.createLinearGradient(0, bandY, 0, bandY + 130);
+        // Kéo phản chiếu mặt nước xuống đáy cho cảnh có nước
+        if (item.waterY > 0) {
+          ctx.save();
+          ctx.translate(0, (bandY + bandH) * 2);
+          ctx.scale(1, -1);
+          ctx.globalAlpha = 0.65;
+          ctx.drawImage(cvs, 0, bandY + bandH * 0.55, W, bandH * 0.45, 0, bandY + bandH, W, H - (bandY + bandH));
+          ctx.restore();
+        }
+
+        const topFade = ctx.createLinearGradient(0, bandY, 0, bandY + H * 0.11);
         topFade.addColorStop(0, item.skyMid);
         topFade.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = topFade;
-        ctx.fillRect(0, bandY, W, 130);
+        ctx.fillRect(0, bandY, W, H * 0.11);
 
-        const botFade = ctx.createLinearGradient(0, bandY + bandH - 140, 0, bandY + bandH);
+        const botFade = ctx.createLinearGradient(0, H * 0.78, 0, H);
         botFade.addColorStop(0, 'rgba(0,0,0,0)');
         botFade.addColorStop(1, item.ground);
         ctx.fillStyle = botFade;
-        ctx.fillRect(0, bandY + bandH - 140, W, 140);
+        ctx.fillRect(0, H * 0.78, W, H * 0.22);
 
         const tex = new THREE.CanvasTexture(cvs);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
         tex.minFilter = THREE.LinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
         tex.generateMipmaps = false;
         onDone(tex);
       };
-      img.onerror = () => {
-        drawBg();
-        const tex = new THREE.CanvasTexture(cvs);
-        onDone(tex);
-      };
+      img.onerror = () => { drawBg(); onDone(new THREE.CanvasTexture(cvs)); };
       img.src = item.url;
     }
 
@@ -602,20 +684,23 @@
       document.getElementById('vTitle').textContent = item.title;
       document.getElementById('vDesc').textContent = item.desc;
       loader.classList.remove('hidden');
-      lon = 90; lat = 2; vx = 0; vy = 0; fov = 72;
+      lon = 90; lat = 0; vx = 0; vy = 0;
+      fov = getDefaultFov();
       camera.fov = fov;
       camera.updateProjectionMatrix();
 
       build360Texture(item, (tex) => {
-        if (sphereMesh.material.map) sphereMesh.material.map.dispose();
-        sphereMesh.material.map = tex;
-        sphereMesh.material.needsUpdate = true;
+        const u = sphereMesh.material.uniforms;
+        if (u.uMap.value) u.uMap.value.dispose();
+        u.uMap.value = tex;
+        u.uWaterLevel.value = item.waterY;
+        u.uFlowMode.value = item.flowMode;
         particlesMesh.material.color.setHex(item.particle);
         loader.classList.add('hidden');
       });
     }
 
-    function animate() {
+    function animate(now) {
       animId = requestAnimationFrame(animate);
       if (!isDragging) {
         lon += vx + (autoRotate ? 0.14 : 0);
@@ -631,7 +716,8 @@
         500 * Math.cos(phi),
         500 * Math.sin(phi) * Math.sin(theta)
       );
-      if (particlesMesh) particlesMesh.rotation.y += 0.0007;
+      sphereMesh.material.uniforms.uTime.value = (now || 0) * 0.001;
+      if (particlesMesh) particlesMesh.rotation.y += 0.0006;
       const deg = ((Math.round(lon) % 360) + 360) % 360;
       const dirs = ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'];
       compassEl.textContent = `🧭 ${dirs[Math.round(deg / 45) % 8]} (${deg}°)`;
@@ -646,7 +732,7 @@
       hintToast.style.opacity = '1';
       setTimeout(() => { hintToast.style.opacity = '0'; }, 3800);
       loadScene(idx);
-      if (!animId) animate();
+      if (!animId) animId = requestAnimationFrame(animate);
     }
 
     function closeViewer() {
@@ -658,9 +744,7 @@
       if (animId) { cancelAnimationFrame(animId); animId = null; }
     }
 
-    canvasWrap.addEventListener('mousedown', (e) => {
-      isDragging = true; lastX = e.clientX; lastY = e.clientY; vx = 0; vy = 0;
-    });
+    canvasWrap.addEventListener('mousedown', (e) => { isDragging = true; lastX = e.clientX; lastY = e.clientY; vx = 0; vy = 0; });
     window.addEventListener('mousemove', (e) => {
       if (!isDragging) return;
       vx = -(e.clientX - lastX) * 0.18; vy = (e.clientY - lastY) * 0.14;
@@ -685,7 +769,7 @@
         lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
       } else if (e.touches.length === 2) {
         const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        fov = Math.max(35, Math.min(95, fov - (dist - pinchDist) * 0.15));
+        fov = Math.max(40, Math.min(105, fov - (dist - pinchDist) * 0.15));
         camera.fov = fov; camera.updateProjectionMatrix();
         pinchDist = dist;
       }
@@ -693,7 +777,7 @@
 
     canvasWrap.addEventListener('touchend', () => { isDragging = false; });
     canvasWrap.addEventListener('wheel', (e) => {
-      fov = Math.max(35, Math.min(95, fov + e.deltaY * 0.04));
+      fov = Math.max(40, Math.min(105, fov + e.deltaY * 0.04));
       camera.fov = fov; camera.updateProjectionMatrix();
     }, { passive: true });
 
@@ -712,13 +796,13 @@
     document.getElementById('restoreUiBtn').onclick = () => viewer.classList.remove('clean-mode');
     document.getElementById('prevPlaceBtn').onclick = () => loadScene((currentIdx - 1 + currentList.length) % currentList.length);
     document.getElementById('nextPlaceBtn').onclick = () => loadScene((currentIdx + 1) % currentList.length);
-    document.getElementById('zoomInBtn').onclick = () => { fov = Math.max(35, fov - 8); camera.fov = fov; camera.updateProjectionMatrix(); };
-    document.getElementById('zoomOutBtn').onclick = () => { fov = Math.min(95, fov + 8); camera.fov = fov; camera.updateProjectionMatrix(); };
+    document.getElementById('zoomInBtn').onclick = () => { fov = Math.max(40, fov - 8); camera.fov = fov; camera.updateProjectionMatrix(); };
+    document.getElementById('zoomOutBtn').onclick = () => { fov = Math.min(105, fov + 8); camera.fov = fov; camera.updateProjectionMatrix(); };
     document.getElementById('lookLeftBtn').onclick = () => { vx = -2.2; };
     document.getElementById('lookRightBtn').onclick = () => { vx = 2.2; };
     document.getElementById('lookUpBtn').onclick = () => { vy = 1.6; };
     document.getElementById('lookDownBtn').onclick = () => { vy = -1.6; };
-    document.getElementById('resetViewBtn').onclick = () => { lon = 90; lat = 2; vx = 0; vy = 0; };
+    document.getElementById('resetViewBtn').onclick = () => { lon = 90; lat = 0; vx = 0; vy = 0; };
 
     renderGallery('all');
   </script>
